@@ -1,8 +1,11 @@
 # Web Admin Stage 6B.3: production smoke
 
+> Историческая проверка. Приведены обезличенные результаты конкретного этапа.
+> Текущее состояние проекта описано в [STATUS.md](STATUS.md).
+
 ## Проверенное состояние
 
-Stage 6B.3 развёрнут и production-validated на хосте `production-host`.
+Web Admin Stage 6B.3 прошёл эксплуатационную проверку.
 
 - deployed Git revision: `599584a` (`Polish server settings admin UI`);
 - предыдущая production revision: `cb72124`
@@ -62,7 +65,7 @@ Dependency и migration files не менялись. До deployment:
 - Alembic: `3e7b9c2a6f41 (head)`;
 - Web Admin runtime baseline key count: 4;
 - `kanami` и `kanami-web-admin` active;
-- Web Admin слушал `192.168.50.10:8000`;
+- Web Admin слушал на закрытом интерфейсе;
 - Bot Control слушал только `127.0.0.1:8765`;
 - failed systemd units: 0;
 - recent `ERROR`/`CRITICAL`/`Exception`/`Traceback`: отсутствовали.
@@ -86,17 +89,8 @@ override.
 
 ## Rollback checkpoint
 
-До `git pull` создан rollback checkpoint:
-
-```text
-/root/kanami-stage6b3-20260822-225738
-```
-
-Checkpoint содержит pre-deploy Git HEAD/status, оба service env-файла,
-PostgreSQL custom-format dump, список `pg_restore` и SHA-256 dump. Каталог имел
-mode `700`, sensitive files — `600`. `pg_restore` list содержал 100 entries, а
-database dump был ненулевого размера. Содержимое env-файлов и dump не
-документируется.
+Перед обновлением сохранили исходную ревизию, конфигурацию сервисов и резервную
+копию PostgreSQL. Каталог копии проверили через `pg_restore --list`.
 
 ## Deployment
 
@@ -120,8 +114,7 @@ Stage 6B.3 затрагивал только Web Admin runtime code, поэто�
 
 - `kanami` и `kanami-web-admin` active;
 - failed systemd units: 0;
-- listeners остались `192.168.50.10:8000` и loopback-only
-  `127.0.0.1:8765`;
+- Web Admin сохранил закрытый bind, Bot Control — loopback-only bind;
 - anonymous `GET /admin/server-settings` вернул `HTTP 303` с redirect на
   `/admin/login`;
 - подтверждены `Cache-Control: no-store`, CSP с `script-src 'none'`,
@@ -181,7 +174,7 @@ rendering не зависел от Bot Control/options.
 - `web_admin.server_setting_changed`: 5 events;
 - `kanami` и `kanami-web-admin` active;
 - failed systemd units: 0;
-- Web Admin listener: `192.168.50.10:8000`;
+- Web Admin слушал на закрытом интерфейсе;
 - Bot Control listener: `127.0.0.1:8765`;
 - bot process не перезапускался;
 - Web Admin работал новым process после restart;

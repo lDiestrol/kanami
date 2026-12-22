@@ -85,11 +85,11 @@ PAT, private key или token в `kanami.env`, repository и примеры ко
 sudoedit /etc/kanami/kanami.env
 ```
 
-Замените:
+Замените плейсхолдеры реальными значениями в локальном env-файле:
 
 ```dotenv
-DISCORD_TOKEN=replace_me
-DISCORD_GUILD_ID=123456789012345678
+DISCORD_TOKEN=<BOT_TOKEN>
+DISCORD_GUILD_ID=<DISCORD_GUILD_ID>
 ```
 
 Не меняйте сгенерированный `DATABASE_URL`, если не переносите PostgreSQL.

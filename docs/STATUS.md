@@ -2,7 +2,29 @@
 
 ## Текущее состояние проекта
 
-В ветке `feature/voice-move-access` реализованы A1 foundation, A2 Web integration
+- F-00 принят. В F-01.1 на GitHub создана постоянная `beta` от
+  `4461258c51e40203e941e26f021134388800b554`.
+- F-01a подготовлен локально для согласования. Добавлены
+  [требования](REQUIREMENTS.md), [roadmap](ROADMAP.md) и
+  [политика публичности](DOCUMENTATION_PRIVACY.md). Публикация и продвижение в
+  `beta` требуют отдельных разрешений.
+- Поддерживаемая документированная поставка на этом baseline использует
+  Debian 13, systemd и PostgreSQL. Bot и Web Admin — отдельные Python-процессы.
+  Docker-first, доверенные релизы и Rust Lifecycle остаются будущими работами.
+- Отдельной работы требуют историческая экспозиция данных, обезличивание
+  Docker-first перед публикацией и окончательное решение о продвижении
+  `beta → main`. Защиты постоянных веток согласуются отдельно.
+- Следующий документационный этап после согласования F-01a — F-01b.
+  Этапы и зависимости перечислены в [ROADMAP.md](ROADMAP.md).
+- Проверки F-01a: `git diff --check`, UTF-8 и границы Markdown-блоков,
+  внутренние ссылки и якоря, уникальность ID требований и область изменений.
+  Локальная эвристическая проверка документации прошла. Специализированный
+  secret scanner не запускался. Runtime-тесты в рамках документационного
+  этапа не запускались.
+
+## Функциональность на исходном baseline
+
+В исходном снимке реализованы A1 foundation, A2 Web integration
 управляемых capabilities и A3 runtime `/move`: generic PostgreSQL policies/grants, Discord-независимая
 authorization и audit mutations. Зарегистрирован только `voice.move`, default
 disabled. Web Admin управляет enable/disable policy и ROLE/USER grants через
@@ -29,8 +51,9 @@ optional Game Tracking backend сохраняет подтверждённую �
 activities, а `/games [user] [period]` показывает private игровую статистику, и
 `/profile` собирает паспорт участника из Discord identity, Voice и Achievements.
 Rules v1 показывает PostgreSQL-backed правила через `/rules`, принимает точную
-версию persistent-кнопкой и даёт администраторам `/rules-status`; вместе с
-`/health` это шестнадцать guild-команд;
+версию persistent-кнопкой и даёт администраторам `/rules-status`. На этом
+историческом этапе, до добавления `/move`, было 16 guild-команд, включая
+`/health`. На текущем baseline их 17.
 Rules Publication v1 добавляет opt-in managed message текущей published версии:
 bot process создаёт, обновляет и восстанавливает его идемпотентно, а Web Admin
 управляет channel/disable/manual sync без Discord token;
@@ -50,33 +73,18 @@ OWNER-only `/admin/administrators` показывает постоянных env
 managed ADMIN и делегирует grant/revoke только через Bot Control; OWNER-only
 `/admin/audit` показывает bounded историю grant/revoke и изменений server
 settings через bounded SELECT-only query service; Stage 6A и backend foundation Stage 6B.1 объединены с
-`main`, развёрнуты на production-host и успешно прошли production smoke; production
+`main`, развёрнуты на эксплуатационном экземпляре и успешно прошли production smoke; production
 smoke для text ingestion, `/achievements` и `/health` также выполнен. Stage 6B.2
-Server Settings UI объединён с `main`, развёрнут на production-host и
+Server Settings UI объединён с `main`, развёрнут на эксплуатационном экземпляре и
 production-validated. Stage 6B.3 UX/audit polish объединён с `main`, развёрнут
-на production-host и production-validated. Подготовлены
+на эксплуатационном экземпляре и production-validated. Подготовлены
 человекочитаемая русская документация и первый официальный deployment flow для
 Debian 13 + systemd + локальный PostgreSQL. Achievements доступны пользователям
 через guild-only `/achievements` с актуализацией voice/community метрик и
 идемпотентной выдачей. Pagination не реализована.
 
-Текущее подтверждённое production-состояние работает на commit `1e73c8a`:
-PostgreSQL Alembic `current = heads = d4e8a1c7b962`,
-`kanami.service` и `kanami-web-admin.service` active. Bot Control работает только
-на loopback `127.0.0.1:8765`, а Web Admin сохраняет существующую private-bind +
-reverse-proxy архитектуру. Rules v1, Web Admin Rules v1, Rules Publication v1 и
-Rules Compliance R3A развёрнуты на production-host и прошли соответствующие production
-smoke. Server Analytics v1 также развёрнут в production и 29 августа 2026 года
-прошёл authenticated production browser smoke. WUI-4B Member Analytics 7d/30d
-также завершён, развёрнут и прошёл authenticated production browser smoke.
-G3A Member Game Analytics объединён с `main` в commit `9c41204`, развёрнут на
-production-host и 31.08.2026 прошёл authenticated production browser/server/responsive
-smoke: существующий member profile получил read-only секцию «Игры» с независимым
-периодом 7d/30d/90d поверх канонического `GameStatisticsService`.
-G3B Server Game Analytics объединён с `main` в commit
-`1e73c8a feat(web): add server game analytics`, развёрнут на production-host и
-31.08.2026 прошёл authenticated production browser/server/database/responsive
-smoke; G3B marked merged, deployed и production-smoke-verified.
+Исторические результаты проверок Web Admin и Rules Compliance приведены в
+обезличенных smoke-отчётах. Они относятся к указанным в отчётах ревизиям.
 
 ## Что уже выполнено
 
@@ -186,7 +194,7 @@ smoke; G3B marked merged, deployed и production-smoke-verified.
   server-rendered horizontal-scroll pattern без JavaScript, external assets и
   CSP changes. Schema, migrations, collector/runtime и Discord commands не
   менялись.
-- Production deployment G3B выполнен 31.08.2026 на production-host из commit
+- Production deployment G3B выполнен 31.08.2026 на эксплуатационном экземпляре из commit
   `1e73c8a feat(web): add server game analytics`; перед deployment создан
   timestamped backup. Migration не требовалась и не выполнялась. Перезапущен
   только `kanami-web-admin.service`, а `kanami.service` не перезапускался. Оба
@@ -245,7 +253,7 @@ smoke; G3B marked merged, deployed и production-smoke-verified.
   OWNER/ADMIN Save/Disable/Manual Sync и безопасные русские результаты ошибок.
   Publish вызывает sync только после DB commit; Discord/control failure не
   откатывает Rules version и оставляет drift для manual или READY/RESUME repair.
-- Rules Publication v1 развёрнут на production-host с production commit `9e149eb` и
+- Rules Publication v1 развёрнут на эксплуатационном экземпляре с production commit `9e149eb` и
   Alembic head `e1a7c4d92b60`. Migration успешно применена: новые publication
   columns и constraints присутствуют, а начальное состояние после migration
   было disabled. Web Admin показывает publication section и получает
@@ -567,7 +575,7 @@ smoke; G3B marked merged, deployed и production-smoke-verified.
   `3e7b9c2a6f41` успешно применена локально до production, после test cleanup
   таблица `guild_server_settings` содержала 0 строк.
 - Stage 6B.1 объединён с `main` на revision `20dbd6a`, GitHub CI прошёл, а
-  production deployment на production-host применил migration `3e7b9c2a6f41`.
+  production deployment на эксплуатационном экземпляре применил migration `3e7b9c2a6f41`.
   Таблица `guild_server_settings` осталась пустой после migration/startup, все
   четыре configured env baseline сохранили effective поведение. Startup
   provisioning и Voice startup reconciliation прошли успешно. Bot Control
@@ -833,7 +841,7 @@ smoke; G3B marked merged, deployed и production-smoke-verified.
 - После интеграции команды полный набор содержит 532 passed и 6 ожидаемо
   skipped PostgreSQL integration tests; Ruff lint/format и `uv lock --check`
   проходят.
-- Production smoke-test `/achievements` успешно выполнен на production-host с HEAD
+- Production smoke-test `/achievements` успешно выполнен на эксплуатационном экземпляре с HEAD
   `b69a282` и Alembic `4b9c1e7a2d63` (head): `kanami.service` после restart
   остался `active/running`, а application command sync завершился с
   `commands=9`; `/help` реально показывает `/achievements`.
@@ -1018,7 +1026,7 @@ smoke; G3B marked merged, deployed и production-smoke-verified.
   на `8b02fcc`. В проверенном journal не наблюдались traceback, DB errors или
   application exceptions; присутствовали успешные OAuth/authorization entries.
 
-## Что сейчас делается
+## Исторические результаты и незакрытые проверки по подсистемам
 
 A1 foundation и A2 Web policy/ROLE/USER management ранее завершены в
 feature-ветке; A2.5 correctness/hardening завершён отдельным commit `fb477fd`.
@@ -1102,8 +1110,9 @@ diff/rollback/scheduling и forced reacceptance остаются отдельн�
 этапами.
 
 Persistence, voice runtime/recovery/checkpoint, общий voice statistics query
-layer, Text Activity, шестнадцать slash-команд, Audit Logging, Member Profile v1 и optional Autorole
-реализованы. Production smoke для Text Activity и `/achievements` выполнен.
+layer, Text Activity, Audit Logging, Member Profile v1 и optional Autorole
+были реализованы к этому этапу. Тогда набор включал 16 slash-команд, до
+добавления `/move`. Production smoke для Text Activity и `/achievements` выполнен.
 Message-based achievements, achievement notifications и автоматическая/фоновая выдача вне
 явного вызова команды пока не реализованы. GitHub Actions CI реализован и прошёл
 первый remote run в Pull Request #1. Для
@@ -1144,7 +1153,7 @@ Production TLS reverse proxy настроен оператором: публич
 
 Stage 6A managed-administrator persistence, atomic audit, bot-side loopback
 grant/revoke wiring и OWNER-only management/audit UI объединены с `main` и
-развёрнуты на production-host с revision `722e420`; migration `8d44cacc791e` применена
+развёрнуты на эксплуатационном экземпляре с revision `722e420`; migration `8d44cacc791e` применена
 как Alembic head. GitHub Actions был зелёным. Production smoke подтвердил два
 configured permanent OWNER accounts, managed ADMIN grant и OAuth login,
 отсутствие OWNER-only navigation у ADMIN, revoke, fresh deny при повторном login
@@ -1154,7 +1163,7 @@ ERROR/CRITICAL/Exception/Traceback. Подробный результат и rol
 зафиксированы в `docs/WEB_ADMIN_STAGE6A_PRODUCTION_SMOKE.md`.
 
 Stage 6B.1 server-settings backend объединён с `main` и production-validated на
-production-host с revision `20dbd6a`; migration `3e7b9c2a6f41`, env baseline
+эксплуатационном экземпляре с revision `20dbd6a`; migration `3e7b9c2a6f41`, env baseline
 compatibility и Bot Control mode=`env` no-op подтверждены без создания DB/audit
 данных. Stage 6B.2 Server Settings UI, OWNER/ADMIN fresh authorization, CSRF,
 PRG mutations и bounded runtime options source production-validated на
@@ -1170,7 +1179,7 @@ active DB autorole override остался активным.
 диагностика для участников с `manage_guild`. Она показывает Gateway/latency,
 изолированный PostgreSQL `SELECT 1`, process uptime, локальное число команд,
 command sync, guild channel/member counts и существующий voice startup state.
-Production smoke-test успешно выполнен на production-host с HEAD `10e65fb` и Alembic
+Production smoke-test успешно выполнен на эксплуатационном экземпляре с HEAD `10e65fb` и Alembic
 `4b9c1e7a2d63` (head): deployment оставил `kanami.service` active/running,
 application command sync завершился с `commands=10`, а участник с Manage Server
 получил корректный ephemeral embed с Gateway/PostgreSQL latency, uptime, десятью
@@ -1358,7 +1367,7 @@ automation, settings/env, migrations и intents для `/health` не добав
 - Achievement identity — стабильный lowercase key, а не title/tier; definitions живут в immutable code catalog. Дубликаты физически запрещены composite PK, repository не владеет transaction и возвращает unknown keys без автоматического удаления.
 - Discord identity хранит только исходные mutable поля: глобальные username/global name/avatar hash в `discord_users` и guild nickname/avatar hash в `guild_members`; display name вычисляется при чтении, image bytes и identity/avatar history не сохраняются. Full Member может достоверно записать nullable guild identity, partial User обновляет global identity, но не очищает guild-specific поля.
 
-## Следующие шаги
+## Отложенные работы по подсистемам
 
 - A3 `/move` завершён: `voice.move`, caller/bot ACL, bounded source revalidation,
   controlled Discord errors и отдельный important action audit реализованы.
@@ -1378,8 +1387,5 @@ automation, settings/env, migrations и intents для `/health` не добав
    opt-out/data deletion, text channel analytics и pagination.
 4. После проверки Debian install/update flow определить backup и полноценный
    production health monitoring.
-5. Для production migration с локального Caddy на отдельную Nginx VM: подготовить
-   DNS/TLS и remote Nginx config, создать отдельный web env/user/unit, задать
-   конкретный private `WEB_ADMIN_HOST` + opt-in, разрешить TCP/8000 только с IP
-   proxy VM, сохранить 8765/5432 loopback-only, затем выполнить OAuth и все четыре
-   bot-profile smoke tests. Только после проверки переключить DNS и убрать Caddy.
+5. Сценарий переноса reverse proxy на отдельный хост описан в
+   [руководстве Web Admin](WEB_ADMIN_DEPLOYMENT.md#3-центральный-proxy-на-отдельной-vm).

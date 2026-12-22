@@ -56,5 +56,6 @@ uv run alembic history
 ```
 
 Изменения SQLAlchemy schema должны сопровождаться review Alembic migration и
-model/migration tests. Работайте в отдельной feature branch; commit/push и
-deployment выполняются осознанно после review.
+model/migration tests. Работайте в отдельной ветке по правилам
+[Git workflow](REQUIREMENTS.md#git-и-полномочия). Полномочия на Git-операции и
+deployment определяются задачей и явными разрешениями владельца.

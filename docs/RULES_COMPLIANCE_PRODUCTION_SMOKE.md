@@ -1,9 +1,11 @@
 # Rules Compliance R3A: production smoke
 
+> Историческая проверка. Приведены обезличенные результаты конкретного этапа.
+> Текущее состояние проекта описано в [STATUS.md](STATUS.md).
+
 ## Проверенное состояние
 
-Rules Compliance Foundation R3A развёрнут и production-smoke-verified на хосте
-`production-host`.
+Rules Compliance Foundation R3A прошёл эксплуатационную проверку.
 
 - deployed Git revision: `560703e`
   (`feat(rules): add compliance foundation`);
@@ -24,14 +26,7 @@ Discord enforcement.
 - Git revision: `e425b43`;
 - Alembic: `e1a7c4d92b60`.
 
-Создан rollback backup:
-
-```text
-/var/backups/kanami/r3a-YYYYMMDD-HHMMSS
-```
-
-Содержимое backup, production credentials и Discord IDs в документ не
-включаются.
+Перед обновлением создали резервную копию для возможного восстановления.
 
 ## Deployment и migration
 
@@ -81,29 +76,7 @@ reacceptance_grace_days = NULL
 - Discord application command sync: `commands=16`;
 - Discord Gateway подключился успешно.
 
-Reference provisioning завершился со значениями:
-
-```text
-users=110
-members=110
-voice_channels=13
-```
-
-Voice startup reconciliation:
-
-```text
-connected=5
-failed=0
-```
-
-Game startup reconciliation:
-
-```text
-observed=17
-closed=17
-started=17
-unchanged=0
-```
+Reference provisioning и Voice/Game startup reconciliation завершились успешно.
 
 В startup/journal smoke не обнаружено новых `ERROR`, `Exception` или
 `Traceback`.
@@ -113,19 +86,8 @@ unchanged=0
 Authenticated production browser smoke страницы `/admin/rules` подтвердил
 read-only блок «Подтверждение правил» для current Rules version 1.0.
 
-Отображённое состояние:
-
-```text
-current version = 1.0
-status = published
-required checkpoint = 1.0
-checkpoint semantics = первая опубликованная версия
-deadline = отсутствует
-compliant = 4
-pending = 106
-overdue = 0
-total = 110
-```
+В интерфейсе опубликованная Rules 1.0 отображалась как первый обязательный
+checkpoint без срока подтверждения.
 
 Таким образом UI корректно применил baseline checkpoint: даже если первая
 опубликованная версия имеет `requires_reacceptance=false`, пользователь должен
@@ -134,19 +96,10 @@ total = 110
 
 ## Прямая PostgreSQL verification
 
-Отдельный read-only PostgreSQL smoke подтвердил те же aggregate counts:
-
-```text
-total = 110
-compliant = 4
-pending = 106
-overdue = 0
-```
-
-Совпадение Web Admin и прямого PostgreSQL read подтверждает current non-bot
-member scope и baseline semantics. Поскольку checkpoint не имеет grace period,
-106 пользователей без qualifying acceptance остаются pending и автоматически
-не становятся overdue.
+Агрегаты в Web Admin совпали с результатами read-only запроса PostgreSQL.
+Проверка подтвердила расчёт по текущим участникам без ботов и семантику
+baseline checkpoint. Без grace period участники без qualifying acceptance
+остаются pending.
 
 ## Независимость от managed Discord publication
 
@@ -179,6 +132,5 @@ acceptance. Наличие managed Discord message не является ист�
 Alembic head `a4f6c8d21e73`.**
 
 Подтверждены nullable bounded grace schema, baseline checkpoint для Rules 1.0,
-совпадающие Web Admin/PostgreSQL aggregate counts `4/106/0/110`, независимость
-compliance от managed Discord publication и успешный startup обоих production
-services без новых runtime errors.
+совпадение агрегатов Web Admin и PostgreSQL, независимость от managed Discord
+publication и успешный startup обоих сервисов.

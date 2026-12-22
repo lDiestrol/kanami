@@ -25,7 +25,7 @@ Stage-каналах, собирает суточные счётчики соо�
   voice/text/achievement статистики;
 - отдельный защищённый Web Admin со статусом PostgreSQL и
   paginated-списком текущих участников;
-- шестнадцать guild-only slash-команд, включая PostgreSQL-backed `/rules` с
+- семнадцать guild-only slash-команд, включая PostgreSQL-backed `/rules` с
   persistent-кнопкой, пользовательский каталог достижений, встроенную справку
   `/help` и административные `/rules-status` и `/health`.
 
@@ -105,7 +105,7 @@ Developer Portal. При приглашении используйте scopes `b
 
 ## Команды
 
-В текущей версии зарегистрированы шестнадцать guild-only slash-команд:
+В текущей версии зарегистрированы семнадцать guild-only slash-команд:
 
 | Команда | Назначение |
 | --- | --- |
@@ -125,6 +125,7 @@ Developer Portal. При приглашении используйте scopes `b
 | `/rules` | Текущая опубликованная версия правил и кнопка принятия |
 | `/rules-status` | Приватные version/publication/acceptance metrics для Manage Server |
 | `/health` | Приватная read-only диагностика для участников с Manage Server |
+| `/move <member> <destination>` | Переместить подключённого участника в другой голосовой канал |
 
 `period` поддерживает today, 7d, 30d и all. Команды синхронизируются только с
 сервером из `DISCORD_GUILD_ID`, поэтому обычно появляются быстро.
@@ -132,6 +133,12 @@ Developer Portal. При приглашении используйте scopes `b
 `manage_guild`; health-команда выполняет
 PostgreSQL probe изолированно и не мешает показать остальные runtime-метрики при
 недоступности БД.
+
+Для `/move` нужна capability `voice.move`, выключенная по умолчанию.
+Вызывающему нужны Discord-права `View Channel` и `Connect` в исходном и целевом
+каналах. Право `Move Members` требуется боту в обоих каналах. Перемещение
+самого себя не поддерживается. Цель — другой обычный голосовой канал этого
+сервера. Stage- и AFK-каналы нельзя выбрать как цель.
 
 ## Какие данные хранит бот
 
@@ -313,6 +320,8 @@ Private repository/fork потребует deploy key или другой Git cr
 `DISCORD_TOKEN` и не вставляйте его в команды shell. При утечке немедленно
 regenerate token в Discord Developer Portal. Installer хранит production env с
 правами `0640` (`root:kanami`), а unit не содержит секретов.
+Для документации, PR и артефактов действует
+[политика публичности](docs/DOCUMENTATION_PRIVACY.md).
 
 ## Документация
 
@@ -322,7 +331,9 @@ regenerate token в Discord Developer Portal. Installer хранит production 
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — технические решения;
 - [WEB_ADMIN_DEPLOYMENT.md](docs/WEB_ADMIN_DEPLOYMENT.md) — Caddy/Nginx,
   firewall, OAuth и systemd для публичной панели;
-- [STATUS.md](docs/STATUS.md) — текущее состояние и следующие шаги.
+- [REQUIREMENTS.md](docs/REQUIREMENTS.md) — согласованные требования и Git workflow;
+- [ROADMAP.md](docs/ROADMAP.md) — этапы и зависимости;
+- [STATUS.md](docs/STATUS.md) — текущее состояние и следующая задача.
 
 ## Лицензия
 

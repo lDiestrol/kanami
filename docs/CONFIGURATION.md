@@ -10,7 +10,7 @@ Kanami читает environment variables через `pydantic-settings`. Лок
 | Переменная | Обязательна | Default | Назначение и пример |
 | --- | --- | --- | --- |
 | `DISCORD_TOKEN` | Да | — | Секрет Bot token: `replace_me`. Непустое значение. Никогда не публиковать и не коммитить; при утечке regenerate. |
-| `DISCORD_GUILD_ID` | Да | — | Положительный Discord server ID: `123456789012345678`. Команды и сбор ограничены этим guild. |
+| `DISCORD_GUILD_ID` | Да | — | Положительный Discord server ID: `<DISCORD_GUILD_ID>`. Команды и сбор ограничены этим guild. |
 | `DISCORD_AUDIT_LOG_CHANNEL_ID` | Нет | feature off | Baseline ID text-канала для audit embeds. Без DB override отсутствие значения выключает общий Audit Logging и retention; при включённом return feature остаётся только history ingestion. |
 | `DISCORD_AUTOROLE_ID` | Нет | feature off | Baseline ID роли для новых non-bot участников. Нужны `Manage Roles` и корректная role hierarchy. |
 | `DISCORD_ANNIVERSARY_CHANNEL_ID` | Нет | feature off | Baseline ID text-канала автоматических поздравлений. Нужны `View Channel`, `Send Messages` и `Embed Links`. |
@@ -120,11 +120,13 @@ Password с reserved URL characters должен быть percent-encoded. URL �
 Migration `b6e2c8f91a47` создаёт только schema. Она намеренно не знает production
 guild ID и не вставляет правила. После `alembic upgrade head` и успешного
 reference provisioning убедитесь, что configured guild уже есть в `guilds`, а
-затем отдельно выполните транзакционный seed:
+затем отдельно выполните транзакционный seed. Подготовьте в локальной среде
+`RULES_PSQL_URL` для подключения через `psql` и `DISCORD_GUILD_ID` с ID своего
+сервера. Не публикуйте значения этих переменных.
 
 ```bash
-psql "postgresql://kanami_app:...@127.0.0.1:5432/discord_stats_prod" \
-  -v guild_id=123456789012345678 \
+psql --dbname="$RULES_PSQL_URL" \
+  -v guild_id="$DISCORD_GUILD_ID" \
   -f /opt/kanami/scripts/publish_rules_v1.sql
 ```
 

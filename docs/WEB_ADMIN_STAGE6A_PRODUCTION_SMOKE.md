@@ -1,8 +1,11 @@
 # Web Admin Stage 6A: production smoke
 
+> Историческая проверка. Приведены обезличенные результаты конкретного этапа.
+> Текущее состояние проекта описано в [STATUS.md](STATUS.md).
+
 ## Проверенное состояние
 
-Production smoke выполнен **2026-08-22 UTC** на хосте `production-host`.
+Web Admin Stage 6A прошёл эксплуатационную проверку.
 
 - deployed Git revision: `722e420` (`Format Stage 6A code`);
 - предыдущая production revision: `067a6a3`;
@@ -44,10 +47,9 @@ deployment. В рамках smoke rollback не потребовался.
 
 ## Web Admin и network security
 
-Web Admin успешно работал на explicitly configured private bind
-`192.168.50.10:8000` и публиковался через nginx/reverse proxy по HTTPS.
-`https://kanami.example.com/admin/` перенаправлял неаутентифицированный запрос на
-`/admin/login`, а login начинал Discord OAuth flow.
+Web Admin слушал на закрытом интерфейсе и был доступен через reverse proxy
+по HTTPS. Неаутентифицированный вход перенаправлялся на страницу входа
+и запускал Discord OAuth flow.
 
 На HTTPS boundary подтверждены CSP, HSTS, `X-Frame-Options: DENY`,
 `X-Content-Type-Options`, `Referrer-Policy` и `Permissions-Policy`. OAuth cookie
