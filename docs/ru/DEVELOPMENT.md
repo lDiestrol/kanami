@@ -6,11 +6,11 @@
 
 Нужны Python 3.13 и [uv](https://docs.astral.sh/uv/):
 
-Получите HTTPS URL основного репозитория Forgejo у владельца. В команде
+Получите SSH URL основного репозитория Forgejo у владельца. В команде
 замените демонстрационный URL выданным адресом.
 
 ```bash
-git clone https://forgejo.example.invalid/owner/kanami.git
+git clone ssh://git@forgejo.example.invalid/owner/kanami.git
 cd kanami
 uv sync
 ```
@@ -44,11 +44,11 @@ Git-зеркало переносит refs и объекты Git. Метадан
 
 ```bash
 uv sync --locked
-uv run pytest -q
-uv run ruff check .
-uv run ruff format --check .
+uv run --locked pytest -q
+uv run --locked ruff check .
+uv run --locked ruff format --check .
 uv lock --check
-git diff --check
+git diff --check origin/beta
 ```
 
 Обычный test suite не требует PostgreSQL. Integration tests запускаются только
@@ -56,17 +56,28 @@ git diff --check
 
 ```bash
 TEST_DATABASE_URL='postgresql+asyncpg://user:password@127.0.0.1:5432/kanami_test' \
-  uv run pytest -m integration
+  uv run --locked pytest -m integration
 ```
 
 Никогда не направляйте integration tests на production database.
 
-GitHub Actions автоматически запускает тот же набор проверок для push и pull
-request в `main` на Python 3.13. CI поднимает disposable PostgreSQL 17 и передаёт
-`TEST_DATABASE_URL` только на временную CI database, поэтому полный `pytest`
-включает PostgreSQL integration tests без production credentials. Приведённые
-выше команды приблизительно соответствуют CI; для полного локального прогона
-дополнительно задайте `TEST_DATABASE_URL` на отдельную disposable test database.
+GitHub Actions использует push из зеркала Forgejo для `main`, `beta`,
+`feature/**`, `fix/**`, `hotfix/**` и `docs/**`. GitHub PR в `main` или
+`beta` запускают все проверки для внутренних веток и форков. GitHub PR и push
+могут дать два отдельных запуска. Обновление ветки или PR отменяет её
+устаревшие запуски.
+
+Обязательный job использует Python 3.13, зависимости из lockfile и
+изолированный PostgreSQL 17. Он запускает весь pytest, включая интеграционные
+тесты PostgreSQL, Ruff lint и проверку форматирования, валидацию lockfile и
+проверку whitespace в Git diff. Автоматического deployment нет.
+
+Перед merge в Forgejo проверьте локальные результаты, затем сравните SHA
+ветки с GitHub и подтвердите успешный запуск по push для этого SHA. Если зеркало
+ещё не синхронизировано или Actions не запустился, CI остаётся неподтверждённым.
+Публикация F-02 должна подтвердить фактический запуск Actions от зеркала.
+Markdown-ссылки, обязательные документы и смысловое соответствие RU/EN
+проверяются локально.
 
 ## Миграции
 
