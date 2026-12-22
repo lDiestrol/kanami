@@ -14,8 +14,8 @@ operations each require the corresponding separate authorization.
 | F-01a and F-01a.R2 | Documentation foundation, sanitized public material, requirements registry, and documentation privacy policy. The local result was accepted and remains unpublished. |
 | F-01b | Core English and Russian documentation pairs prepared locally for review. Plan one documentation PR with F-01a after separate authorization. Remaining translations are listed below. |
 | F-01.FINAL | Finalize bilingual documentation and the Forgejo workflow. Owner review, publication and acceptance in `beta` are separate gates. |
-| F-02 | Review and update existing CI and quality gates. Extend checks to `beta` and work PRs as approved, review the dependency backlog and keep releases isolated from PR CI. |
-| F-03 | Define SemVer, Python and future Cargo mappings, Stable/Beta/Candidate channels and the bilingual release notes contract. |
+| F-02 | Closed. CI on integrated `beta` confirmed the mirror trigger and successful quality gates. |
+| F-03 | Candidate for review. Version and channel selection, bilingual CHANGELOG and [release metadata v1](RELEASE_METADATA.md). Package and tag assignment need separate approval. |
 | F-04 | Agree on the trusted release workflow, artifacts, manifest, provenance, SBOM and publishing authorization. Verify deployment and installer compatibility. |
 | U-01 | Discover releases and validate their metadata and eligibility. |
 | U-02 | Plan the bilingual Hybrid Update Center (Option D) in the existing Web Admin. Deliver catalog and status views before installation. |
@@ -37,7 +37,7 @@ features are outside this release.
 
 **`0.2.1` — Discord Privacy Patch (proposed).** Address Discord command privacy
 in the following patch. It is intended to be the first practical update through
-Web Admin. F-03 assigns the final versions.
+Web Admin. Package versions and release publication require separate approval.
 
 Unified command presentation, interactive help, graphical activity, game and
 social analytics, and achievements remain later work. Modular subsystems and

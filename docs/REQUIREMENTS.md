@@ -46,8 +46,8 @@ Workflow: work branch → review and CI → `beta` → prerelease and candidate 
 | --- | --- | --- |
 | REQ-CI-01 | CI for `main`, `beta`, and work PRs checks lockfiles, Python linting, formatting and tests, isolated PostgreSQL, dependencies, and secrets. When a Rust workspace is introduced, add fmt, Clippy, and cargo test. PR CI is isolated from publishing and does not use production credentials. | Partially implemented. Checks for `main` exist. Expansion is planned for F-02. |
 | REQ-REL-01 | CI prepares a verified build. Publishing each release requires the owner's explicit approval tied to the exact artifact. Commits do not trigger automatic publication. | Approved. The approval gate is planned for F-02/F-03. |
-| REQ-REL-02 | Stable uses GitHub Release. Beta and Candidate use GitHub Pre-release. The channel comes from release metadata. Use SemVer for public releases, PEP 440 for Python and Cargo-compatible versions for future Rust components. Maintain a CHANGELOG. Each release ties immutable artifacts to its tag and commit SHA. Version independent interfaces and schemas separately if introduced. | Planned for F-03/F-04. Verify channel, version mapping and build identity. |
-| REQ-REL-03 | Provide bilingual release summaries in Web Admin and detailed bilingual Release Notes linked from Web Admin. Use applicable sections only. Preserve the approved requirement to aggregate changes from skipped versions. | Planned. Define the metadata format in F-03/F-04. |
+| REQ-REL-02 | Stable uses GitHub Release. Beta and Candidate use GitHub Pre-release. The channel comes from release metadata. Use SemVer for public releases, PEP 440 for Python and Cargo-compatible versions for future Rust components. Maintain a CHANGELOG. Each release ties immutable artifacts to its tag and commit SHA. Version independent interfaces and schemas separately if introduced. | Version and channel contracts are prepared in F-03. Artifact identity verification is planned for F-04. |
+| REQ-REL-03 | Provide bilingual release summaries in Web Admin and detailed bilingual Release Notes linked from Web Admin. Use applicable sections only. Preserve the approved requirement to aggregate changes from skipped versions. | F-03 prepares the [JSON v1 contract](RELEASE_METADATA.md). Artifacts and trust are planned for F-04. |
 | REQ-ART-01 | The server installs trusted, prebuilt artifacts. A verifiable manifest ties together version, channel, SHA, tag, platforms, sizes, digests, compatibility, Lifecycle constraints, migrations, and release notes. Distribution includes an SBOM and provenance or attestation. Verify origin using an established cryptographic mechanism. The policy covers trust roots, rotation, revocation, builder identity, channel substitution, replay, and unauthorized downgrades. | Planned for F-04 and the Verifier. Choose the trust mechanism and distribution formats in a separate ADR, accounting for Docker-first and installer v2. |
 
 ## Lifecycle, updates, and operations
@@ -76,7 +76,8 @@ The [next release boundary](ROADMAP.md#next-release-boundary) requires isolated
 acceptance of Lifecycle and updates before the owner manually installs the first
 release with the update system in production. The following Discord command
 privacy patch is planned as the first practical Web Admin update. The proposed
-versions are `0.2.0` and `0.2.1`; F-03 assigns the final versions.
+versions are `0.2.0` and `0.2.1`. Assigning a package version and publishing
+a release require separate approval.
 
 ## Planned Web Admin Updates
 
