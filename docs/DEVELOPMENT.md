@@ -6,11 +6,11 @@ English · [Русский](ru/DEVELOPMENT.md)
 
 Install Python 3.13 and [uv](https://docs.astral.sh/uv/).
 
-Get the primary Forgejo HTTPS clone URL from the owner and substitute it
+Get the primary Forgejo SSH clone URL from the owner and substitute it
 for the example URL in this command.
 
 ```bash
-git clone https://forgejo.example.invalid/owner/kanami.git
+git clone ssh://git@forgejo.example.invalid/owner/kanami.git
 cd kanami
 uv sync
 ```
@@ -44,11 +44,11 @@ of branch names. GitHub remains available for public source downloads.
 
 ```bash
 uv sync --locked
-uv run pytest -q
-uv run ruff check .
-uv run ruff format --check .
+uv run --locked pytest -q
+uv run --locked ruff check .
+uv run --locked ruff format --check .
 uv lock --check
-git diff --check
+git diff --check origin/beta
 ```
 
 The regular test suite can run without PostgreSQL. Integration tests run only
@@ -56,16 +56,27 @@ when `TEST_DATABASE_URL` points to a separate disposable test database.
 
 ```bash
 TEST_DATABASE_URL='postgresql+asyncpg://user:password@127.0.0.1:5432/kanami_test' \
-  uv run pytest -m integration
+  uv run --locked pytest -m integration
 ```
 
 Never point integration tests at a production database.
 
-GitHub Actions runs this set of checks for pushes and pull requests targeting
-`main` on Python 3.13. CI starts a disposable PostgreSQL 17 instance and sets
-`TEST_DATABASE_URL` to that instance, so the full pytest run includes
-PostgreSQL integration tests without production credentials. For the equivalent
-local run, set `TEST_DATABASE_URL` to your own disposable test database.
+GitHub Actions uses pushes from the Forgejo mirror for `main`, `beta`,
+`feature/**`, `fix/**`, `hotfix/**` and `docs/**`. GitHub pull requests into
+`main` or `beta` run the full checks for both internal branches and forks.
+A GitHub PR and a push may each produce a run. Updates to the same branch
+or PR cancel its outdated runs.
+
+The required job uses Python 3.13, locked dependencies and an isolated
+PostgreSQL 17 service. It runs the full pytest suite, including PostgreSQL
+integration tests, Ruff lint and format checks, lockfile validation and Git diff
+whitespace checks. There is no automated deployment.
+
+Before merging in Forgejo, review local results, then compare the source SHA
+with GitHub and confirm a successful push run for that SHA. If the mirror has
+not synchronized or Actions has no run, CI is still unverified. Publication
+of F-02 must confirm that the mirror actually triggers Actions. Markdown
+links, required documentation and RU/EN meaning are reviewed locally.
 
 ## Migrations
 
