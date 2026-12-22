@@ -19,5 +19,7 @@ in Git history, forks, caches, and artifacts. If you find such material, raise
 it with the owner for a separate assessment. Rewriting history or deleting
 refs requires explicit authorization.
 
+A push to Forgejo may publish the entire newly reachable history on GitHub. Keep private branches and the detailed findings register local.
+
 This policy implements REQ-PRIV-01 and REQ-GIT-08 in the
 [requirements registry](REQUIREMENTS.md).

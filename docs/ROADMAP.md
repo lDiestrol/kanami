@@ -13,17 +13,38 @@ operations each require the corresponding separate authorization.
 | F-00 and F-01.1 | Inventory accepted. The permanent GitHub branch `beta` was created from verified `main`. |
 | F-01a and F-01a.R2 | Documentation foundation, sanitized public material, requirements registry, and documentation privacy policy. The local result was accepted and remains unpublished. |
 | F-01b | Core English and Russian documentation pairs prepared locally for review. Plan one documentation PR with F-01a after separate authorization. Remaining translations are listed below. |
-| F-02 | Configure CI for `main` and `beta`, establish required checks, and apply protections after separate authorization. Isolate publishing and add an explicit approval gate. Consider the dependency backlog below. |
-| F-03 | Define channels, versioning rules, and the EN/RU release note contract. |
-| F-04 | After F-02 and F-03, choose the trusted artifact format, verifiable manifest, provenance, SBOM, key policy, and catalog. Check compatibility with the agreed deployment profile. |
-| Lifecycle Architecture | After reviewing F-04, installer v2, and Docker-first, approve a separate ADR for RPC, privileges, platforms, journaling, locks, PostgreSQL, and recovery. |
-| Rust Release Verifier | Once the trust and format contracts are defined, verify acceptance of genuine releases and rejection of substitutions, incorrect channels, and stale metadata. |
-| Rust Lifecycle Service | After the ADR and Verifier, implement local RPC, diagnostics, a durable operation journal, locking, and a recovery CLI. |
-| Rust Updater | After Lifecycle Service, verify staging, blocking incompatible migrations, activation, readiness, retention, and recovery in a disposable environment. |
-| Web Admin Updates | Integrate status and the catalog first, then authorized manual installation and compatible rollback. Verify REQ-UPD-01–05. |
-| Acceptance and Security Review | Run isolated unit and integration tests, fault injection, migration and singleton collector checks, and checks for Web/IPC privileges and artifact origin. Follow acceptance with independent security review. |
+| F-01.FINAL | Finalize bilingual documentation and the Forgejo workflow. Owner review, publication and acceptance in `beta` are separate gates. |
+| F-02 | Review and update existing CI and quality gates. Extend checks to `beta` and work PRs as approved, review the dependency backlog and keep releases isolated from PR CI. |
+| F-03 | Define SemVer, Python and future Cargo mappings, Stable/Beta/Candidate channels and the bilingual release notes contract. |
+| F-04 | Agree on the trusted release workflow, artifacts, manifest, provenance, SBOM and publishing authorization. Verify deployment and installer compatibility. |
+| U-01 | Discover releases and validate their metadata and eligibility. |
+| U-02 | Plan the bilingual Hybrid Update Center (Option D) in the existing Web Admin. Deliver catalog and status views before installation. |
+| U-03 | Design Lifecycle and its privileges after reviewing installer v2 and Docker-first. Prefer Rust for the standalone component and verify release origin and installation behavior before execution. |
+| U-04 | Persist operation history, rehearse interrupted updates, and verify compatible application rollback and separate data recovery. |
+| U-05 | Accept the update system in an isolated environment, including migrations, fault recovery, singleton collectors, privileges and artifact provenance. Review security independently. |
 | Initial Deployment | Requires separate authorization, rehearsal, and clearance from the security review. |
 | B-01–B-09 | Backup & Recovery: architecture, PostgreSQL, configuration, storage, integrity, retention, Web Admin, pre-update backups, and restoration. |
+
+## Next release boundary
+
+**`0.2.0` — Lifecycle & Update Center (proposed).** The release includes
+completed documentation, CI and quality gates, versioning and
+Stable/Beta/Candidate channels, verifiable release artifacts and Release Notes,
+Rust Lifecycle, the Web Admin Update Center, update history, recovery procedures
+and isolated acceptance of the update system. The owner performs the initial
+production transition manually after isolated acceptance. New Discord bot
+features are outside this release.
+
+**`0.2.1` — Discord Privacy Patch (proposed).** Address Discord command privacy
+in the following patch. It is intended to be the first practical update through
+Web Admin. F-03 assigns the final versions.
+
+Unified command presentation, interactive help, graphical activity, game and
+social analytics, and achievements remain later work. Modular subsystems and
+mini-bots are a long-term direction.
+
+Repository Publisher is archived separately and on hold. Kanami uses Forgejo's
+built-in mirroring and has no dependency on Publisher.
 
 See the [architecture overview](ARCHITECTURE.md) (Russian) for the supported implementation.
 

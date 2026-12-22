@@ -90,6 +90,8 @@ those stages.
 
 ## Development and documentation
 
+Development and PRs use [Forgejo](docs/DEVELOPMENT.md#git-workflow). [GitHub](https://github.com/lDiestrol/kanami) is the full public mirror.
+
 - [Development guide](docs/DEVELOPMENT.md) — setup, tests, lint, and migrations.
 - [Requirements](docs/REQUIREMENTS.md) — product contracts and Git workflow.
 - [Documentation guide](docs/README.md) — language policy and translation backlog.

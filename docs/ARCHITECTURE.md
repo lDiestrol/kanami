@@ -17,6 +17,26 @@
 - Реализованы persistence и service/repository логика voice tracking, startup reconciliation, live voice-state adapter, периодический checkpoint, read-only voice statistics query layer, суточные агрегаты текстовой активности и durable Audit Logging.
 - Discord Gateway runtime подключён для provisioning/reconciliation, live voice и text tracking, connected-only checkpoint, автоматических годовщин и семнадцати guild-only slash-команд: `/help`, `/profile`, `/stats`, `/games`, `/top`, `/channels`, `/channelstats`, `/together`, `/serverstats`, `/activity`, `/topmessages`, `/achievements`, `/anniversaries`, `/rules`, `/rules-status`, `/health` и `/move`; pagination ещё не реализована.
 
+## Стратегическое направление
+
+**Реализовано.** Bot Core и Web Admin остаются отдельными Python-процессами
+на Python 3.13 с PostgreSQL и Alembic. Документированный профиль установки
+использует Debian 13 и systemd.
+
+**Запланировано.** Первое приоритетное применение Rust — самостоятельный
+Kanami Lifecycle для проверки релизов, выполнения обновлений, жизненного цикла
+установки, управления компонентами, диагностики и координации восстановления.
+Работа Lifecycle должна переживать закрытие браузера и перезапуск Web Admin.
+Python-компоненты и PostgreSQL сохраняются. Переход постепенный, замена
+существующего компонента требует обоснования, проверки совместимости и
+сохранности пользовательских данных. Границы crate, IPC, runtime, фреймворк и
+привилегии определяются позднее. Произвольное выполнение команд из Web Admin
+остаётся вне контракта.
+
+**Отложено.** Модульная платформа, дополнительные подсистемы и мини-боты —
+долгосрочное направление. Универсальный plugin framework и переход на
+микросервисы не входят в утверждённый план.
+
 ## Принятые архитектурные решения
 
 ### Managed capabilities (A1 + A2, A2.5 hardening)

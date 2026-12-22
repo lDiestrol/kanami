@@ -167,6 +167,11 @@ when requesting help.
 
 ## Updating
 
+This is the existing Git and systemd update path. `update.sh` fast-forwards
+the configured checkout and can migrate the database and restart the service.
+Review the intended revision and back up PostgreSQL before running it. The
+planned Web Admin update center will use verified release artifacts.
+
 For an installed instance:
 
 ```bash

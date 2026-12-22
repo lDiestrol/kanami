@@ -6,8 +6,11 @@ English · [Русский](ru/DEVELOPMENT.md)
 
 Install Python 3.13 and [uv](https://docs.astral.sh/uv/).
 
+Get the primary Forgejo HTTPS clone URL from the owner and substitute it
+for the example URL in this command.
+
 ```bash
-git clone https://github.com/lDiestrol/kanami.git
+git clone https://forgejo.example.invalid/owner/kanami.git
 cd kanami
 uv sync
 ```
@@ -18,6 +21,24 @@ Keep real credentials out of Git.
 ```bash
 uv run python -m discord_stats_bot
 ```
+
+## Git workflow
+
+Forgejo is the sole primary repository. GitHub is the full public mirror and a
+read-only source for comparison and independent review. Develop and open PRs on
+Forgejo. A Forgejo push may immediately expose intermediate commits on GitHub.
+Keep private work local and review the complete newly reachable history before
+pushing. GitHub-only refs may be overwritten or deleted by the mirror.
+
+Start `feature/*`, `fix/*` or `docs/*` from current `beta` unless the task
+requires a different baseline. Prefer Squash Merge into `beta` after review.
+Promote an accepted `beta` to stable `main` by merge commit. Start hotfixes from
+`main` and carry accepted fixes back to `beta`. Obtain separate approval for
+the required publication, PR, merges, release and manual deployment.
+
+Git mirroring transfers Git refs and objects. GitHub Release metadata and
+attached assets must be published separately. Release channels are independent
+of branch names. GitHub remains available for public source downloads.
 
 ## Checks
 

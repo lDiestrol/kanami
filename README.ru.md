@@ -91,6 +91,8 @@ Docker-first, доверенные релизные артефакты, Rust Lif
 
 ## Разработка и документация
 
+Разработка и PR ведутся в [Forgejo](docs/ru/DEVELOPMENT.md#git-workflow). [GitHub](https://github.com/lDiestrol/kanami) — полное публичное зеркало.
+
 - [Руководство разработчика](docs/ru/DEVELOPMENT.md) — подготовка среды, тесты, lint и миграции.
 - [Требования](docs/ru/REQUIREMENTS.md) — контракты продукта и Git workflow.
 - [Путеводитель по документации](docs/ru/README.md) — языковая политика и backlog перевода.
