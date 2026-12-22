@@ -74,9 +74,13 @@ whitespace checks. There is no automated deployment.
 
 Before merging in Forgejo, review local results, then compare the source SHA
 with GitHub and confirm a successful push run for that SHA. If the mirror has
-not synchronized or Actions has no run, CI is still unverified. Publication
-of F-02 must confirm that the mirror actually triggers Actions. Markdown
-links, required documentation and RU/EN meaning are reviewed locally.
+not synchronized or Actions has no run, CI is still unverified. The integrated
+F-02 confirmed the mirror trigger. Markdown links, required documentation and RU/EN meaning are reviewed
+locally.
+
+For versioning changes, follow the [release metadata contract](RELEASE_METADATA.md)
+and update both [CHANGELOGs](../CHANGELOG.md). Use the installed distribution
+metadata for the runtime version.
 
 ## Migrations
 

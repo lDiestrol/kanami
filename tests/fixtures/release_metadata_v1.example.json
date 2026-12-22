@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "product": "kanami",
+  "version": "0.2.0-beta.1",
+  "tag": "v0.2.0-beta.1",
+  "git_sha": "1111111111111111111111111111111111111111",
+  "classification": "beta",
+  "published_on": "2030-01-01",
+  "notes_url": "https://example.invalid/releases/example",
+  "summaries": {
+    "en": {
+      "title": "Example beta",
+      "summary": "Illustrative metadata for the update summary.",
+      "highlights": ["Review upgrade instructions before installation."]
+    },
+    "ru": {
+      "title": "Пример beta-версии",
+      "summary": "Демонстрационные метаданные краткого описания обновления.",
+      "highlights": ["Перед установкой изучите инструкции по обновлению."]
+    }
+  },
+  "compatibility": "unknown",
+  "migration_required": null,
+  "restart_required": true,
+  "backup_required": null,
+  "rollback_limitations": null
+}
