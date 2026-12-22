@@ -1,9 +1,11 @@
 # Web Admin Stage 6B.1: production smoke
 
+> Историческая проверка. Приведены обезличенные результаты конкретного этапа.
+> Текущее состояние проекта описано в [STATUS.md](STATUS.md).
+
 ## Проверенное состояние
 
-Production deployment и smoke выполнены **2026-08-22 UTC** на хосте
-`production-host`.
+Web Admin Stage 6B.1 прошёл эксплуатационную проверку.
 
 - deployed Git revision: `20dbd6a` (`Add server settings foundation`);
 - предыдущая production revision: `002d5fb`;
@@ -23,18 +25,9 @@ autorole, audit log channel, anniversary channel и return channel. Bot Control
 был включён только на `127.0.0.1:8765`, а Web Admin использовал loopback Bot
 Control URL. Shared secrets были настроены, но их значения не выводились.
 
-Создан rollback checkpoint:
-
-```text
-/root/kanami-stage6b1-20260822-212910
-```
-
-В checkpoint сохранены старый Git HEAD, `git status`, `kanami.env`,
-`kanami-web-admin.env`, PostgreSQL dump в custom format, список `pg_restore` и
-SHA-256 dump. Каталог имел mode `700`, sensitive backup files — `600`.
-`pg_restore --list` успешно прочитал dump. Содержимое env-файлов и database dump
-в этот документ не включено. Свободного места было достаточно; rollback не
-потребовался.
+Перед обновлением сохранили исходную ревизию, конфигурацию сервисов и резервную
+копию PostgreSQL. Каталог копии проверили через `pg_restore --list`.
+Восстановление не потребовалось.
 
 ## Migration
 
@@ -76,12 +69,7 @@ feature получили effective settings из env baseline.
 
 ## Web Admin startup и network security
 
-После restart `kanami-web-admin.service` service остался active, а application
-startup завершился успешно. Uvicorn слушал explicitly configured private bind:
-
-```text
-http://192.168.50.10:8000
-```
+После перезапуска Web Admin успешно запустился и слушал на закрытом интерфейсе.
 
 Ожидаемый warning о private non-loopback bind присутствовал. Локальный запрос
 `/admin/` вернул `HTTP 303` с redirect на `/admin/login`. В ответе были CSP,

@@ -1,8 +1,11 @@
 # Web Admin Stage 6B.2: production smoke
 
+> Историческая проверка. Приведены обезличенные результаты конкретного этапа.
+> Текущее состояние проекта описано в [STATUS.md](STATUS.md).
+
 ## Проверенное состояние
 
-Stage 6B.2 развёрнут и production-validated на хосте `production-host`.
+Web Admin Stage 6B.2 прошёл эксплуатационную проверку.
 
 - deployed Git revision: `a585149` (`Add web admin server settings UI`);
 - предыдущая production revision: `980233d`
@@ -18,17 +21,8 @@ Stage 6B.2 объединён с `main`; GitHub CI завершился успе
 
 ## Pre-deployment и rollback checkpoint
 
-До deployment создан rollback checkpoint:
-
-```text
-/root/kanami-stage6b2-20260822-221125
-```
-
-В checkpoint сохранены previous Git HEAD/status, `kanami.env`,
-`kanami-web-admin.env`, PostgreSQL dump в custom format, список `pg_restore` и
-SHA-256 dump. Каталог имел mode `700`, sensitive files — `600`.
-`pg_restore --list` успешно прочитал dump; проверенный `database.list` содержал
-100 entries. Содержимое env-файлов, secrets и database dump не документируется.
+Перед обновлением сохранили исходную ревизию, конфигурацию сервисов и резервную
+копию PostgreSQL. Каталог копии проверили через `pg_restore --list`.
 
 ## Deployment
 
@@ -79,7 +73,7 @@ CHANNEL_FIELDS_OK=true
 После restart `kanami-web-admin.service`:
 
 - service остался active;
-- Uvicorn слушал explicitly configured private bind `192.168.50.10:8000`;
+- Uvicorn слушал на закрытом интерфейсе;
 - Bot Control остался loopback-only на `127.0.0.1:8765`;
 - anonymous local `/admin/server-settings` вернул `HTTP 303` с redirect на
   `/admin/login`;
@@ -114,10 +108,8 @@ effective source. Web Admin не читает bot env автоматически
 же четыре несекретных Discord configuration baseline были безопасно переданы в
 standalone Web Admin env без вывода значений.
 
-После restart Web Admin runtime check подтвердил `RUNTIME_BASELINE_KEY_COUNT=4`,
-все четыре baseline были present, permanent OWNER count был равен 2, а Bot
-Control configuration — configured. После этого UI корректно показывал
-человекочитаемые role/channel display names с source `ENV`.
+После перезапуска подтвердили загрузку baseline и настройку Bot Control.
+UI показывал имена role/channel со значением source `ENV`.
 
 ## Server Settings read smoke
 
@@ -195,7 +187,7 @@ join → Discord autorole mutation без restart bot service. Username учас
 - `guild_server_settings`: 1 row;
 - `web_admin.server_setting_changed`: 1 event;
 - Web Admin runtime baseline key count: 4;
-- Web Admin private listener: `192.168.50.10:8000`;
+- Web Admin слушал на закрытом интерфейсе;
 - Bot Control listener: `127.0.0.1:8765`;
 - `kanami` и `kanami-web-admin` active;
 - failed systemd units: 0;

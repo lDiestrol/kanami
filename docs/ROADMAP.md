@@ -1,0 +1,77 @@
+# Kanami roadmap
+
+English · [Русский](ru/ROADMAP.md)
+
+The [requirements registry](REQUIREMENTS.md) defines obligations and acceptance
+criteria. The [project status](STATUS.md) (Russian) records current results and
+blockers. When the sequence changes, update this roadmap with the dependencies,
+rationale, and affected IDs. Promotion, release publication, and production
+operations each require the corresponding separate authorization.
+
+| Stage | Dependencies and outcome |
+| --- | --- |
+| F-00 and F-01.1 | Inventory accepted. The permanent GitHub branch `beta` was created from verified `main`. |
+| F-01a and F-01a.R2 | Documentation foundation, sanitized public material, requirements registry, and documentation privacy policy. The local result was accepted and remains unpublished. |
+| F-01b | Core English and Russian documentation pairs prepared locally for review. Plan one documentation PR with F-01a after separate authorization. Remaining translations are listed below. |
+| F-01.FINAL | Finalize bilingual documentation and the Forgejo workflow. Owner review, publication and acceptance in `beta` are separate gates. |
+| F-02 | Review and update existing CI and quality gates. Extend checks to `beta` and work PRs as approved, review the dependency backlog and keep releases isolated from PR CI. |
+| F-03 | Define SemVer, Python and future Cargo mappings, Stable/Beta/Candidate channels and the bilingual release notes contract. |
+| F-04 | Agree on the trusted release workflow, artifacts, manifest, provenance, SBOM and publishing authorization. Verify deployment and installer compatibility. |
+| U-01 | Discover releases and validate their metadata and eligibility. |
+| U-02 | Plan the bilingual Hybrid Update Center (Option D) in the existing Web Admin. Deliver catalog and status views before installation. |
+| U-03 | Design Lifecycle and its privileges after reviewing installer v2 and Docker-first. Prefer Rust for the standalone component and verify release origin and installation behavior before execution. |
+| U-04 | Persist operation history, rehearse interrupted updates, and verify compatible application rollback and separate data recovery. |
+| U-05 | Accept the update system in an isolated environment, including migrations, fault recovery, singleton collectors, privileges and artifact provenance. Review security independently. |
+| Initial Deployment | Requires separate authorization, rehearsal, and clearance from the security review. |
+| B-01–B-09 | Backup & Recovery: architecture, PostgreSQL, configuration, storage, integrity, retention, Web Admin, pre-update backups, and restoration. |
+
+## Next release boundary
+
+**`0.2.0` — Lifecycle & Update Center (proposed).** The release includes
+completed documentation, CI and quality gates, versioning and
+Stable/Beta/Candidate channels, verifiable release artifacts and Release Notes,
+Rust Lifecycle, the Web Admin Update Center, update history, recovery procedures
+and isolated acceptance of the update system. The owner performs the initial
+production transition manually after isolated acceptance. New Discord bot
+features are outside this release.
+
+**`0.2.1` — Discord Privacy Patch (proposed).** Address Discord command privacy
+in the following patch. It is intended to be the first practical update through
+Web Admin. F-03 assigns the final versions.
+
+Unified command presentation, interactive help, graphical activity, game and
+social analytics, and achievements remain later work. Modular subsystems and
+mini-bots are a long-term direction.
+
+Repository Publisher is archived separately and on hold. Kanami uses Forgejo's
+built-in mirroring and has no dependency on Publisher.
+
+See the [architecture overview](ARCHITECTURE.md) (Russian) for the supported implementation.
+
+## Dependency management backlog for F-02
+
+These items are proposed for a separate F-02 decision.
+
+| ID | Proposal |
+| --- | --- |
+| DEP-01 | Audit existing Dependabot PRs before deciding how to handle each. Review package versions, advisories, lockfile diffs, compatibility, target branches, and CI. |
+| DEP-02 | Target `beta` for routine version updates and check weekly. |
+| DEP-03 | Group compatible patch and minor updates. Review major updates separately. |
+| DEP-04 | Retain Dependabot alerts and security updates. Use a security hotfix policy for the default branch `main` and synchronize fixes back to `beta`. |
+| DEP-05 | Scan direct and transitive dependencies for known vulnerabilities. |
+| DEP-06 | Add Cargo support after a Rust workspace exists. |
+| DEP-07 | Check Docker base images and GitHub Actions dependencies. |
+| DEP-08 | Require CI, review, and the owner's explicit authorization before any dependency PR merge. Keep auto-merge disabled. |
+
+Keep Dependabot enabled. Review the existing PRs separately from changes to
+the update schedule or target branch.
+
+## Translation backlog
+
+The [documentation guide](README.md) records current coverage and the rules for
+updating both languages. Translate the Web Admin deployment guide as a separate
+operations task. Review `ARCHITECTURE.md` and `STATUS.md` section by section
+before translating the long current documents. Record future ADRs and technical
+contracts with matching IDs across languages as translations are added. Keep
+historical smoke reports as evidence in their existing language. Translate a
+specific report only if it is needed.

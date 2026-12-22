@@ -46,10 +46,11 @@ Internet
   -> Kanami Web Admin
 ```
 
-На Kanami VM задайте ровно один адрес внутреннего интерфейса:
+На хосте Kanami задайте адрес внутреннего интерфейса. Значение ниже —
+плейсхолдер, который при настройке нужно заменить на адрес этого интерфейса.
 
 ```dotenv
-WEB_ADMIN_HOST=192.168.50.10
+WEB_ADMIN_HOST=<PRIVATE_BIND_IP>
 WEB_ADMIN_ALLOW_PRIVATE_BIND=true
 ```
 
