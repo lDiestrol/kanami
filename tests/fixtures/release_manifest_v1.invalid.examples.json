@@ -1,0 +1,303 @@
+{
+  "synthetic": true,
+  "base": "release_manifest_v1.prerelease.example.json",
+  "invalid_fields": [
+    {
+      "path": [
+        "manifest_version"
+      ],
+      "value": 2
+    },
+    {
+      "path": [
+        "manifest_version"
+      ],
+      "value": true
+    },
+    {
+      "path": [
+        "metadata",
+        "schema_version"
+      ],
+      "value": 2
+    },
+    {
+      "path": [
+        "metadata",
+        "product"
+      ],
+      "value": "other"
+    },
+    {
+      "path": [
+        "metadata",
+        "tag"
+      ],
+      "value": "v1.0.0"
+    },
+    {
+      "path": [
+        "metadata",
+        "classification"
+      ],
+      "value": "rc"
+    },
+    {
+      "path": [
+        "metadata",
+        "git_sha"
+      ],
+      "value": "short"
+    },
+    {
+      "path": [
+        "metadata",
+        "restart_required"
+      ],
+      "value": 1
+    },
+    {
+      "path": [
+        "artifacts",
+        1,
+        "id"
+      ],
+      "value": "application"
+    },
+    {
+      "path": [
+        "artifacts",
+        1,
+        "filename"
+      ],
+      "value": "kanami-example.tar.gz"
+    },
+    {
+      "path": [
+        "artifacts",
+        0,
+        "filename"
+      ],
+      "value": "../release.tar.gz"
+    },
+    {
+      "path": [
+        "artifacts",
+        0,
+        "filename"
+      ],
+      "value": "/tmp/release.tar.gz"
+    },
+    {
+      "path": [
+        "artifacts",
+        0,
+        "filename"
+      ],
+      "value": "release..tar.gz"
+    },
+    {
+      "path": [
+        "artifacts",
+        0,
+        "filename"
+      ],
+      "value": "release-manifest.json"
+    },
+    {
+      "path": [
+        "artifacts",
+        0,
+        "size"
+      ],
+      "value": true
+    },
+    {
+      "path": [
+        "artifacts",
+        0,
+        "size"
+      ],
+      "value": 0
+    },
+    {
+      "path": [
+        "artifacts",
+        0,
+        "size"
+      ],
+      "value": 1099511627776
+    },
+    {
+      "path": [
+        "artifacts",
+        0,
+        "sha256"
+      ],
+      "value": "unknown"
+    },
+    {
+      "path": [
+        "artifacts",
+        0,
+        "profile"
+      ],
+      "value": "unknown"
+    },
+    {
+      "path": [
+        "components",
+        "lifecycle",
+        "artifact_id"
+      ],
+      "value": "app"
+    },
+    {
+      "path": [
+        "components",
+        "lifecycle",
+        "version"
+      ],
+      "value": "random"
+    },
+    {
+      "path": [
+        "profiles",
+        0,
+        "arch"
+      ],
+      "value": "arm64"
+    },
+    {
+      "path": [
+        "profiles",
+        0,
+        "postgresql_major"
+      ],
+      "value": "17"
+    },
+    {
+      "path": [
+        "profiles",
+        0,
+        "database",
+        "app_rollback"
+      ],
+      "value": "always"
+    },
+    {
+      "path": [
+        "profiles",
+        0,
+        "database",
+        "from_heads"
+      ],
+      "value": [
+        "same",
+        "same"
+      ]
+    },
+    {
+      "path": [
+        "metadata",
+        "migration_required"
+      ],
+      "value": false
+    },
+    {
+      "path": [
+        "build",
+        "run_id"
+      ],
+      "value": 100
+    },
+    {
+      "path": [
+        "build",
+        "attempt"
+      ],
+      "value": false
+    },
+    {
+      "path": [
+        "build",
+        "provenance_bundle",
+        "filename"
+      ],
+      "value": "kanami.spdx.json"
+    }
+  ],
+  "missing_required_fields": [
+    ["manifest_version"],
+    ["metadata"],
+    ["profiles"],
+    ["artifacts"],
+    ["components"],
+    ["build"],
+    ["profiles", 0, "id"],
+    ["profiles", 0, "os"],
+    ["profiles", 0, "arch"],
+    ["profiles", 0, "distribution"],
+    ["profiles", 0, "distribution_version"],
+    ["profiles", 0, "runtime"],
+    ["profiles", 0, "python_abi"],
+    ["profiles", 0, "postgresql_major"],
+    ["profiles", 0, "database"],
+    ["profiles", 0, "database", "from_heads"],
+    ["profiles", 0, "database", "target_head"],
+    ["profiles", 0, "database", "app_rollback"],
+    ["artifacts", 0, "id"],
+    ["artifacts", 0, "type"],
+    ["artifacts", 0, "filename"],
+    ["artifacts", 0, "profile"],
+    ["artifacts", 0, "sha256"],
+    ["artifacts", 0, "size"],
+    ["artifacts", 1, "id"],
+    ["artifacts", 1, "type"],
+    ["artifacts", 1, "filename"],
+    ["artifacts", 1, "profile"],
+    ["artifacts", 1, "sha256"],
+    ["artifacts", 1, "size"],
+    ["artifacts", 2, "id"],
+    ["artifacts", 2, "type"],
+    ["artifacts", 2, "filename"],
+    ["artifacts", 2, "profile"],
+    ["artifacts", 2, "sha256"],
+    ["artifacts", 2, "size"],
+    ["components", "lifecycle"],
+    ["components", "lifecycle", "version"],
+    ["components", "lifecycle", "artifact_id"],
+    ["build", "repository"],
+    ["build", "workflow"],
+    ["build", "run_id"],
+    ["build", "attempt"],
+    ["build", "provenance_bundle"],
+    ["build", "provenance_bundle", "filename"],
+    ["build", "provenance_bundle", "sha256"],
+    ["build", "provenance_bundle", "size"],
+    ["metadata", "schema_version"],
+    ["metadata", "product"],
+    ["metadata", "version"],
+    ["metadata", "tag"],
+    ["metadata", "classification"],
+    ["metadata", "git_sha"],
+    ["metadata", "published_on"],
+    ["metadata", "notes_url"],
+    ["metadata", "summaries"],
+    ["metadata", "summaries", "en"],
+    ["metadata", "summaries", "en", "title"],
+    ["metadata", "summaries", "en", "summary"],
+    ["metadata", "summaries", "ru"],
+    ["metadata", "summaries", "ru", "title"],
+    ["metadata", "summaries", "ru", "summary"]
+  ],
+  "invalid_metadata_numbers": [
+    "9007199254740992", "-9007199254740992", "9007199254740993",
+    "1e-999", "1e0", "1.0", "-0.125", "NaN", "Infinity", "-Infinity"
+  ],
+  "invalid_json": [
+    "{",
+    "{\"manifest_version\":1,\"manifest_version\":1}",
+    "{\"foo\": NaN}"
+  ]
+}

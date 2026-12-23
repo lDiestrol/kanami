@@ -101,3 +101,6 @@ Both levels use the same release identity and should be prepared from shared
 release data. This contract provides data for the planned purple-accented
 Hybrid Update Center (Overview, Releases, History and Settings). The current
 Web Admin UI and runtime update behavior stay unchanged.
+
+See the [release artifact contract](RELEASE_ARTIFACTS.md) for the enclosing
+manifest and the local F-04.B builder.
