@@ -1,0 +1,28 @@
+{
+  "policy_version": 1,
+  "product": "kanami",
+  "provenance": {
+    "repository": "example/kanami",
+    "repository_id": "123456789",
+    "workflow": ".github/workflows/release.yml",
+    "trigger": "workflow_dispatch",
+    "trusted_root_sha256": "31584bf6d0edb788aba0db2b2862e13a07e501ecf77b7d339236508a576cc4e7"
+  },
+  "owner_keys": [
+    {
+      "key_id": "7474edb9f95c1739",
+      "public_key": "RWQ5F1z5ue10dBfQdTHiTHM+o5UppgPFaLATQusRw6AwwE08EJBCO8PP",
+      "status": "active"
+    }
+  ],
+  "classifications": [
+    "stable",
+    "beta",
+    "rc"
+  ],
+  "freshness": {
+    "checked_at": 1893456000,
+    "expires_at": 1893542400,
+    "max_verification_age_seconds": 900
+  }
+}

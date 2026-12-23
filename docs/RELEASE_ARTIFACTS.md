@@ -56,6 +56,9 @@ The engineering inventory records the source commit, app version, artifact
 digests and source-tree Alembic target. Source compatibility remains unknown.
 It has no release tag, authorization, Lifecycle or provenance claim.
 
+See the [F-04.C trust contract](RELEASE_TRUST.md) for owner authorization,
+provenance and installation boundaries.
+
 ## Full release manifest
 
 The parser accepts UTF-8 JSON up to 256 KiB. External objects reject unknown

@@ -29,6 +29,10 @@ _TYPES = {
 }
 
 
+class UnsupportedManifestSchema(ValueError):
+    """An integer version identifies a manifest or metadata schema we do not support."""
+
+
 def _fields(value: object, names: str) -> dict:
     if not isinstance(value, dict) or value.keys() != set(names.split()):
         raise ValueError(f"Expected object with fields: {names}")
@@ -62,8 +66,18 @@ def _asset(value: dict) -> None:
 
 
 def _validate(root: dict) -> None:
+    if isinstance(root, dict):
+        version = root.get("manifest_version")
+        if type(version) is int and version != 1:
+            raise UnsupportedManifestSchema("Unsupported manifest_version")
     _fields(root, "manifest_version metadata profiles artifacts components build")
     _integer(root["manifest_version"], 1)
+    if isinstance(root["metadata"], dict):
+        metadata_version = root["metadata"].get("schema_version")
+        if type(metadata_version) is int and metadata_version != 1:
+            raise UnsupportedManifestSchema(
+                "Unsupported release metadata schema_version"
+            )
     metadata = ReleaseMetadata.from_mapping(root["metadata"])
     _check_metadata_integers(root["metadata"])
     profiles = root["profiles"]
