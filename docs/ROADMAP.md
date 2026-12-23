@@ -15,11 +15,11 @@ operations each require the corresponding separate authorization.
 | F-01b | Core English and Russian documentation pairs prepared locally for review. Plan one documentation PR with F-01a after separate authorization. Remaining translations are listed below. |
 | F-01.FINAL | Finalize bilingual documentation and the Forgejo workflow. Owner review, publication and acceptance in `beta` are separate gates. |
 | F-02 | Closed. CI on integrated `beta` confirmed the mirror trigger and successful quality gates. |
-| F-03 | Candidate for review. Version and channel selection, bilingual CHANGELOG and [release metadata v1](RELEASE_METADATA.md). Package and tag assignment need separate approval. |
-| F-04 | Agree on the trusted release workflow, artifacts, manifest, provenance, SBOM and publishing authorization. Verify deployment and installer compatibility. |
+| F-03 | Integrated in `beta`. Version and channel selection, bilingual CHANGELOG and [release metadata v1](RELEASE_METADATA.md). Package and tag assignment need separate approval. |
+| F-04 | Architecture approved. Systemd-first on Debian 13 amd64. [F-04.B artifacts and manifest](RELEASE_ARTIFACTS.md) are in local review; trust and publication gates remain future work. |
 | U-01 | Discover releases and validate their metadata and eligibility. |
 | U-02 | Plan the bilingual Hybrid Update Center (Option D) in the existing Web Admin. Deliver catalog and status views before installation. |
-| U-03 | Design Lifecycle and its privileges after reviewing installer v2 and Docker-first. Prefer Rust for the standalone component and verify release origin and installation behavior before execution. |
+| U-03 | Design the standalone Rust Lifecycle and its least-privilege systemd operations. Verify release origin before installation. Installer v2 and Docker-first are suspended. |
 | U-04 | Persist operation history, rehearse interrupted updates, and verify compatible application rollback and separate data recovery. |
 | U-05 | Accept the update system in an isolated environment, including migrations, fault recovery, singleton collectors, privileges and artifact provenance. Review security independently. |
 | Initial Deployment | Requires separate authorization, rehearsal, and clearance from the security review. |

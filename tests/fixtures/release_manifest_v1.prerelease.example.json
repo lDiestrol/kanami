@@ -1,0 +1,96 @@
+{
+  "manifest_version": 1,
+  "metadata": {
+    "schema_version": 1,
+    "product": "kanami",
+    "version": "0.2.0-beta.1",
+    "tag": "v0.2.0-beta.1",
+    "git_sha": "1111111111111111111111111111111111111111",
+    "classification": "beta",
+    "published_on": "2030-01-01",
+    "notes_url": "https://example.invalid/releases/example",
+    "summaries": {
+      "en": {
+        "title": "Example beta",
+        "summary": "Illustrative metadata for the update summary.",
+        "highlights": [
+          "Review upgrade instructions before installation."
+        ]
+      },
+      "ru": {
+        "title": "Пример beta-версии",
+        "summary": "Демонстрационные метаданные краткого описания обновления.",
+        "highlights": [
+          "Перед установкой изучите инструкции по обновлению."
+        ]
+      }
+    },
+    "compatibility": "unknown",
+    "migration_required": null,
+    "restart_required": true,
+    "backup_required": null,
+    "rollback_limitations": null
+  },
+  "profiles": [
+    {
+      "id": "debian13-amd64-systemd",
+      "os": "linux",
+      "arch": "amd64",
+      "distribution": "debian",
+      "distribution_version": "13",
+      "runtime": "systemd",
+      "python_abi": "cp313",
+      "postgresql_major": 17,
+      "database": {
+        "from_heads": [
+          "aaaaaaaaaaaa"
+        ],
+        "target_head": "bbbbbbbbbbbb",
+        "app_rollback": null
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "application",
+      "type": "wheelhouse",
+      "filename": "kanami-example.tar.gz",
+      "profile": "debian13-amd64-systemd",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 100
+    },
+    {
+      "id": "lifecycle",
+      "type": "native_binary",
+      "filename": "kanami-lifecycle",
+      "profile": "debian13-amd64-systemd",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 100
+    },
+    {
+      "id": "sbom",
+      "type": "spdx_json",
+      "filename": "kanami.spdx.json",
+      "profile": null,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 100
+    }
+  ],
+  "components": {
+    "lifecycle": {
+      "version": "0.1.0",
+      "artifact_id": "lifecycle"
+    }
+  },
+  "build": {
+    "repository": "example/kanami",
+    "workflow": ".github/workflows/release.yml",
+    "run_id": "1",
+    "attempt": 1,
+    "provenance_bundle": {
+      "filename": "provenance.jsonl",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size": 100
+    }
+  }
+}

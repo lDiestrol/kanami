@@ -1408,7 +1408,9 @@ reacceptance workflow намеренно отложены.
 - Web Admin поставляется отдельным Python-процессом. Настройка описана в
   [WEB_ADMIN_DEPLOYMENT.md](WEB_ADMIN_DEPLOYMENT.md).
 
-Docker-first и будущий Rust Lifecycle описывают направления дальнейшей работы.
+Для v0.2.0 поддерживается systemd на Debian 13 amd64. Installer v2 и
+Docker-first приостановлены. Граница будущего Rust Lifecycle определена в
+[ADR инфраструктуры релизов](adr/0003-release-infrastructure.md).
 Выбор формата артефактов, границ привилегий и перехода с install/update flow
 требует согласованного ADR. Актуальная последовательность указана в
 [ROADMAP.md](ROADMAP.md).
