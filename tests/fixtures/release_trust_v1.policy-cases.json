@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic update eligibility cases; verified_release represents the result of earlier checks.",
+  "high_water": {
+    "version": "0.2.0-beta.2",
+    "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "compatibility": "compatible",
+  "cases": [
+    {"version": "0.2.0", "channel": "beta", "relation": "different_digest", "age_seconds": 0, "expected": "eligible"},
+    {"version": "0.2.0", "channel": "candidate", "relation": "different_digest", "age_seconds": 0, "expected": "eligible"},
+    {"version": "0.2.0", "channel": "stable", "relation": "different_digest", "age_seconds": 0, "expected": "eligible"},
+    {"version": "0.2.0-beta.3", "channel": "beta", "relation": "different_digest", "age_seconds": 0, "expected": "eligible"},
+    {"version": "0.2.0-rc.1", "channel": "candidate", "relation": "different_digest", "age_seconds": 0, "expected": "eligible"},
+    {"version": "0.2.0-rc.1", "channel": "beta", "relation": "different_digest", "age_seconds": 0, "expected": "channel_mismatch"},
+    {"version": "0.2.0-beta.3", "channel": "stable", "relation": "different_digest", "age_seconds": 0, "expected": "channel_mismatch"},
+    {"version": "0.3.0-alpha.1", "channel": "candidate", "relation": "different_digest", "age_seconds": 0, "expected": "channel_mismatch"},
+    {"version": "0.2.0-beta.2", "channel": "beta", "relation": "different_digest", "age_seconds": 0, "expected": "identity_conflict"},
+    {"version": "0.2.0-beta.2", "channel": "stable", "relation": "same_digest", "age_seconds": 0, "expected": "not_newer"},
+    {"version": "0.2.0-beta.1", "channel": "beta", "relation": "different_digest", "age_seconds": 0, "expected": "not_newer"},
+    {"version": "0.2.0", "channel": "stable", "relation": "different_digest", "age_seconds": 900, "expected": "stale_verification"}
+  ]
+}
