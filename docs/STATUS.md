@@ -17,13 +17,35 @@
   [Манифест и инженерная сборка](ru/RELEASE_ARTIFACTS.md) используют профиль
   systemd на Debian 13 amd64. [CI beta](https://github.com/lDiestrol/kanami/actions/runs/51283352134)
   прошёл.
-- F-04.C подготовлен к локальному review. [Контракт доверия](ru/RELEASE_TRUST.md)
-  описывает проверку точных байтов Minisign, проверенный GitHub provenance и
-  локальную политику. Прошли 313 целевых тестов и 1857 тестов полного прогона
-  с PostgreSQL 17, включая 41 интеграционный тест (39 предупреждений).
-  Выполнены реальные проверки Minisign и офлайн-проверки сторонних GitHub
-  attestations. Следующий шаг — независимое ревью. Реальная Kanami attestation
-  и gate публикации относятся к F-04.D, активация — к U-03.
+- F-04.C интегрирован в `beta` на `17f4fcec8f85eabc7f397fe7332da8d908513307`.
+  [CI beta](https://github.com/lDiestrol/kanami/actions/runs/51550105830)
+  прошёл. [Контракт доверия](ru/RELEASE_TRUST.md) использует проверку точных
+  байтов Minisign, проверенный GitHub provenance и локальную политику.
+- [F-04.D](ru/RELEASE_CI.md) — локальный кандидат с исправлениями R1.
+  Bootstrap gate сверяет точный SHA события и, для запуска по тегу,
+  целевой коммит тега до запуска кода репозитория. Аттестация двух
+  инженерных файлов требует совпадения попытки сборки. Регрессии пакета
+  используют установленный wheel из проверенного архива. Полный релиз
+  блокируется до появления Lifecycle.
+  В R2 прошёл 391 целевой тест, ещё 8 opt-in проверок пропущены.
+  В отдельном прогоне R2 на установленном wheel прошли 320 тестов,
+  8 opt-in проверок пропущены. Офлайн-установка и `alembic heads` прошли.
+  В локальной V1 полный pytest собрал 1943 теста: 1935 прошли,
+  0 провалились, 8 пропущены, 39 предупреждений, 0 ошибок. В 1935 прошедших
+  входят все 41 интеграционный тест на PostgreSQL 17.12. Цикл миграций
+  `base → head → base → head` прошёл, итоговый Alembic head — `5c8e2a7d9f31`.
+  Независимое R3 завершено с вердиктом PASS — READY FOR PUBLICATION REVIEW.
+  Прошли 17 из 17 целевых проверок, новых замечаний нет. R1-01–R1-04
+  закрыты локально. R1-05 остаётся открытым для удалённой приёмки.
+  P1 завершён с вердиктом PASS — READY FOR DOCUMENTATION FINALIZATION.
+  Текущий этап — финализация документации кандидата (P2).
+  Далее следуют независимая проверка финального кандидата, отдельное
+  согласование атомарного коммита, проверка метаданных коммита и
+  серверной границы публикации, отдельно согласованные публикация
+  исходников и интеграция в `beta`, затем локальная приёмка F-04.
+  Разработка v0.2.0 продолжается в `beta`. Удалённая приёмка ждёт
+  отдельно согласованного продвижения v0.2.0 в `main`, ветку GitHub по
+  умолчанию. План владельца исключает промежуточный PR регистрации.
 - F-04.C.R2 требует подписанного `compatible` для допуска обновления,
   проверяет повторные subjects, версию CLI и завершающий LF доверенного корня.
   Целевые тесты: 322 passed, 8 skipped. Полный прогон с PostgreSQL 17:
@@ -59,7 +81,7 @@
   количество тестов и эксплуатационные показатели зависят от ревизии.
 - **Приостановлено.** Installer v2 и Docker-first. Существующие наработки
   сохранены. Поддерживаемый профиль v0.2.0 использует systemd.
-- **Запланировано.** Проверка реальных Kanami release artifacts в F-04.D,
+- **Запланировано.** Удалённая проверка реального Kanami tagged provenance в F-04.D,
   двуязычный Hybrid Update Center (вариант D) и Rust как предпочтительное направление
   для самостоятельного Lifecycle. Подробности в [требованиях](REQUIREMENTS.md).
 - **Граница релиза.** Плановый `0.2.0` (Lifecycle & Update Center) охватывает
@@ -483,7 +505,7 @@ Debian 13 + systemd + локальный PostgreSQL. Achievements доступн
   PostgreSQL tests. Полный hermetic suite содержит 818 passed, 10 skipped без
   `TEST_DATABASE_URL` и 29 существующих discord.py dependency warnings; Ruff
   lint проходит.
-- Реализован OWNER-only Web Admin management UI: оба env OWNER отображаются
+- Реализован OWNER-only Web Admin management UI: env OWNER отображаются
   постоянными и не имеют revoke controls; active non-OWNER grants показываются
   как ADMIN с grant metadata. ADMIN не видит navigation link и получает server-side
   403 на прямые GET/POST. Grant/revoke требуют strict form, CSRF, fresh OWNER
@@ -518,9 +540,8 @@ Debian 13 + systemd + локальный PostgreSQL. Achievements доступн
   connection и теперь используется Stage 6B.2 Server Settings UI.
 - Финальная Stage 6B.1 validation на PostgreSQL 17: targeted PostgreSQL suite —
   66 passed; полный suite с реальным `TEST_DATABASE_URL` — 886 passed, 0
-  skipped и 29 существующих discord.py dependency warnings. Migration
-  `3e7b9c2a6f41` успешно применена локально до production, после test cleanup
-  таблица `guild_server_settings` содержала 0 строк.
+  skipped и 29 существующих discord.py dependency warnings. Проверено
+  применение migration `3e7b9c2a6f41` в тестовом окружении.
 - Stage 6B.1 объединён с `main` на revision `20dbd6a`. GitHub CI прошёл.
 
 - Реализован Stage 6B.2 `GET/POST /admin/server-settings` для OWNER и managed
@@ -539,8 +560,7 @@ Debian 13 + systemd + локальный PostgreSQL. Achievements доступн
 - Финальная Stage 6B.2 validation с PostgreSQL 17 и реальным
   `TEST_DATABASE_URL` содержит 922 passed, 0 skipped и 29 существующих
   discord.py dependency warnings. Stage объединён с `main` на revision
-  `a585149`, GitHub CI прошёл и deployment выполнен fast-forward без dependency
-  или migration changes.
+  `a585149`, GitHub CI прошёл. Изменений зависимостей и миграций не было.
 - Проверки Stage 6B.2 подтвердили bearer-защиту Bot Control, доступ по ролям и обработку вариантов настроек.
 
 - Stage 6B.3 UX/audit polish объединён с `main` на revision `599584a`, GitHub CI

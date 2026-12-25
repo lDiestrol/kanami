@@ -16,7 +16,7 @@ operations each require the corresponding separate authorization.
 | F-01.FINAL | Finalize bilingual documentation and the Forgejo workflow. Owner review, publication and acceptance in `beta` are separate gates. |
 | F-02 | Closed. CI on integrated `beta` confirmed the mirror trigger and successful quality gates. |
 | F-03 | Integrated in `beta`. Version and channel selection, bilingual CHANGELOG and [release metadata v1](RELEASE_METADATA.md). Package and tag assignment need separate approval. |
-| F-04 | Architecture approved. Systemd-first on Debian 13 amd64. [F-04.B artifacts and manifest](RELEASE_ARTIFACTS.md) are integrated. [F-04.C trust verification](RELEASE_TRUST.md) is a local review candidate. F-04.D publication gates are planned. |
+| F-04 | Architecture approved. Systemd-first on Debian 13 amd64. [F-04.B artifacts and manifest](RELEASE_ARTIFACTS.md) and [F-04.C trust verification](RELEASE_TRUST.md) are integrated. [F-04.D release preparation](RELEASE_CI.md) has completed local V1 verification and independent R3 review. Local acceptance and source publication require separate decisions. GitHub-hosted Release CI acceptance remains deferred until the separately approved promotion of v0.2.0 to `main`. Tagged provenance requires a real, separately approved release tag and a complete release requires Rust Lifecycle. |
 | U-01 | Discover releases and validate their metadata and eligibility. |
 | U-02 | Plan the bilingual Hybrid Update Center (Option D) in the existing Web Admin. Deliver catalog and status views before installation. |
 | U-03 | Design the standalone Rust Lifecycle and its least-privilege systemd operations. Verify release origin before installation. Installer v2 and Docker-first are suspended. |
