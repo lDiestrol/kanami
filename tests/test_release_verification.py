@@ -13,6 +13,7 @@ import pytest
 from discord_stats_bot import release_verification as verification
 from discord_stats_bot.release_manifest import (
     MAX_MANIFEST,
+    MAX_PROVENANCE_BUNDLE,
     parse_manifest,
     serialize_manifest,
 )
@@ -314,6 +315,82 @@ def test_local_bytes_checked_before_provenance(
             path.write_bytes(b"X" + path.read_bytes()[1:])
     assert run_release(local_release).code is code
     assert len(mock_verifiers[0]) == 1
+
+
+def test_provenance_bundle_limit_is_shared_with_manifest():
+    assert MAX_PROVENANCE_BUNDLE == 16_777_216
+    assert verification.MAX_BUNDLE == MAX_PROVENANCE_BUNDLE
+
+
+@pytest.mark.parametrize(
+    ("size", "accepted"),
+    [
+        (0, False),
+        (16_777_215, True),
+        (16_777_216, True),
+        (16_777_217, False),
+    ],
+)
+def test_provenance_bundle_verifier_size_boundary(tmp_path, size, accepted):
+    path = tmp_path / "provenance.jsonl"
+    with path.open("wb") as stream:
+        stream.truncate(size)
+    if accepted:
+        data = verification._read_file(
+            path,
+            verification.MAX_BUNDLE,
+            Code.INVALID_PROVENANCE,
+            Code.PROVENANCE_MISSING,
+        )
+        assert len(data) == size
+    else:
+        with pytest.raises(verification._Rejected) as exc:
+            verification._read_file(
+                path,
+                verification.MAX_BUNDLE,
+                Code.INVALID_PROVENANCE,
+                Code.PROVENANCE_MISSING,
+            )
+        assert exc.value.code is Code.INVALID_PROVENANCE
+
+
+def test_verifier_rejects_oversized_provenance_bundle(local_release, mock_verifiers):
+    directory, _, _, manifest = local_release
+    descriptor = manifest["build"]["provenance_bundle"]
+    with (directory / descriptor["filename"]).open("wb") as stream:
+        stream.truncate(16_777_217)
+    assert run_release(local_release).code is Code.INVALID_PROVENANCE
+    assert len(mock_verifiers[0]) == 1
+
+
+def test_verifier_rejects_declared_oversized_provenance_bundle(
+    local_release, mock_verifiers
+):
+    _, _, _, manifest = local_release
+    manifest["build"]["provenance_bundle"]["size"] = 16_777_217
+    save_manifest(local_release, validate=False)
+    assert run_release(local_release).code is Code.MALFORMED_INPUT
+    assert len(mock_verifiers[0]) == 1
+
+
+def test_verifier_accepts_provenance_bundle_at_exact_limit(
+    local_release, mock_verifiers
+):
+    directory, _, _, manifest = local_release
+    descriptor = manifest["build"]["provenance_bundle"]
+    bundle = b"\0" * 16_777_216
+    (directory / descriptor["filename"]).write_bytes(bundle)
+    descriptor["size"] = 16_777_216
+    descriptor["sha256"] = hashlib.sha256(bundle).hexdigest()
+    save_manifest(local_release)
+    calls, _ = mock_verifiers
+    result = run_release(local_release)
+    assert result.code is Code.VERIFIED
+    assert result.release is not None
+    assert descriptor["size"] == 16_777_216
+    assert [Path(command[3]).name for command in calls[2:]] == [
+        item["filename"] for item in manifest["artifacts"]
+    ]
 
 
 @pytest.mark.parametrize(

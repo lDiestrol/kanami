@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory, TemporaryFile
 
 from discord_stats_bot.release_manifest import (
     MAX_MANIFEST,
+    MAX_PROVENANCE_BUNDLE,
     UnsupportedManifestSchema,
     _unique,
     describe_file,
@@ -31,7 +32,7 @@ from discord_stats_bot.release_trust_policy import (
 MANIFEST_NAME = "release-manifest.json"
 SIGNATURE_NAME = "release-manifest.json.minisig"
 MAX_SIGNATURE = 8 * 1024
-MAX_BUNDLE = 16 * 1024**2
+MAX_BUNDLE = MAX_PROVENANCE_BUNDLE
 MAX_TRUSTED_ROOT = 256 * 1024
 MAX_VERIFIER_OUTPUT = 4 * MAX_BUNDLE
 PREDICATE_TYPE = "https://slsa.dev/provenance/v1"

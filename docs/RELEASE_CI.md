@@ -2,13 +2,17 @@
 
 English · [Русский](ru/RELEASE_CI.md)
 
-F-04.D has completed local V1 verification and independent R3 review. The
-candidate is being prepared for separately approved source publication.
-GitHub-hosted acceptance is pending. The workflow prepares engineering
-artifacts for `debian13-amd64-systemd`. The deployment profile uses Debian 13
-amd64, CPython 3.13, PostgreSQL 17 and systemd with separate Bot and Web
-processes. The independent Rust Lifecycle component is required for a complete
-release and is tracked under U-03.
+Before integration into `beta`, F-04.D completed local V1 verification and
+independent R3 review. F-04.D is integrated in `beta` at
+`3fd4aad62228ac7432798c7e2957d00302108757`. Feature CI run `51835949571` and
+beta CI run `51836337600` succeeded. Ordinary CI does not confirm GitHub-hosted
+Release CI. Independent review F-04.R completed with five MEDIUM and two LOW
+findings; F-04.R2 is in progress and requires independent review. Formal
+acceptance of the release infrastructure remains open. The workflow prepares
+engineering artifacts for `debian13-amd64-systemd`. The deployment profile uses
+Debian 13 amd64, CPython 3.13, PostgreSQL 17 and systemd with separate Bot and
+Web processes. The independent Rust Lifecycle component is required for a
+complete release and is tracked under U-03.
 
 ## Workflow and inputs
 
@@ -38,8 +42,14 @@ JSON as a dispatch input. This permits metadata to name the SHA of the finalized
 commit. Include the approved EN and RU summaries and detailed notes link. The
 helper performs full source validation after the bootstrap gate, including
 owner identity in tagged modes, F-03 version and metadata validation and the
-package's PEP 440 version. Dispatch inputs, runs and artifacts in the public
-mirror should be treated as public under the [Privacy Rules](DOCUMENTATION_PRIVACY.md).
+package's PEP 440 version. Tagged preparation validates metadata with the same
+strict Manifest v1-compatible JSON and extension rules as the manifest parser:
+duplicate keys, fractional and exponent-form numbers, non-finite values and
+extension integers outside `[-9007199254740991, 9007199254740991]` are rejected
+before the gate succeeds, while unknown fields are preserved rather than
+stripped. The standalone F-03 metadata contract remains unchanged. Dispatch
+inputs, runs and artifacts in the public mirror should be treated as public
+under the [Privacy Rules](DOCUMENTATION_PRIVACY.md).
 
 ## Build and verification
 
@@ -131,6 +141,77 @@ non-authorizing under the accepted policy. The present `prepare` gate always
 blocks pending Lifecycle integration. There is no signing, GitHub Release
 creation, asset publication or deployment step in CI.
 
+## Acceptance and promotion order
+
+The following sequence is ordered. Each owner authorization is separate, and
+passing one step does not authorize the next.
+
+### 1. U-05.A — Local Acceptance
+
+- complete the agreed U-01–U-05 implementation;
+- pass local and isolated integration scenarios;
+- verify installation and recovery;
+- complete independent review;
+- have no blocking local defects;
+- maintain an explicit register of remaining hosted gates.
+
+### 2. Source Promotion Gate
+
+- require separate owner authorization to promote accepted source `beta` →
+  `main`;
+- promotion is not authorization for release publication or production
+  deployment.
+
+### 3. U-05.B — Hosted Acceptance begins
+
+- register and run the real GitHub Release CI;
+- verify hosted runner bootstrap and ownership;
+- verify actual tagged Kanami provenance;
+- observe actual run/attempt and rerun behavior;
+- build artifacts and independently verify artifact IDs, bytes, digests and
+  claims;
+- verify the complete Lifecycle artifact;
+- prepare the complete Manifest v1.
+
+### 4. Owner-authorized offline signing checkpoint (inside U-05.B)
+
+- require separate owner authorization to sign the exact reviewed artifact set;
+- verify identity and checksums before signing;
+- sign only the exact reviewed Manifest v1 bytes with the owner-controlled
+  offline key;
+- any change to the signed bytes requires renewed verification and new signing
+  authorization;
+- offline signing is not authorization for publication.
+
+### 5. U-05.B — Signed Release Verification
+
+- verify the exact signed Manifest bytes;
+- verify the complete artifact set;
+- verify signature, provenance, sizes, digests and claims;
+- complete hosted acceptance only after all mandatory checks pass;
+- do not replace the previously reviewed set with different artifacts.
+
+### 6. Release Publication Gate
+
+- close all blocking release findings;
+- require separate owner authorization to prepare the release draft and publish
+  it according to the existing policy;
+- independently re-verify the downloaded draft before publication;
+- confirm identity matches the previously accepted signed set;
+- publication requires its own explicit owner authorization.
+
+### 7. Production Deployment Gate
+
+- require separate acceptance of installation and recovery;
+- require separate owner authorization;
+- keep automatic production deployment disabled; hosted acceptance is not
+  authorization for production deployment.
+
+Ordinary CI and the successful feature and beta runs do not establish hosted
+Release CI acceptance. Hosted Release CI, F-04 and U-05 are not formally
+accepted by F-04.R2. No real signing, tag, draft or publication operation is
+performed here.
+
 ## Owner checks and publication
 
 1. Obtain the exact run and attempt's artifacts. Compare sizes and hashes
@@ -139,10 +220,13 @@ creation, asset publication or deployment step in CI.
 2. Once a complete release is supported, review the exact Manifest v1 bytes
    and complete asset set. Confirm compatibility, release notes, channel and
    the immutable version/tag/SHA association.
-3. Sign those bytes offline with the separately held owner key using the
-   [Minisign procedure](RELEASE_TRUST.md#f-04d-handoff). Verify the detached
+3. At the owner-authorized offline signing checkpoint inside U-05.B, sign those
+   exact bytes offline with the separately held owner key using the
+   [Minisign procedure](RELEASE_TRUST.md#f-04d-handoff). This signing
+   authorization is not publication authorization. Verify the detached
    signature and rerun F-04.C `verify_release` on the signed set against
-   trusted local inputs. Store the exact bytes that passed verification.
+   trusted local inputs to close U-05.B. Store the exact bytes that passed
+   verification.
 4. Before authorizing a draft, check the exact tag and peeled commit on both
    Git servers and read all matching releases, including drafts accessible
    to the owner. Block on an unavailable check, conflicting tag or version,
@@ -165,13 +249,15 @@ replacement of a published identity even when repository settings permit it.
 
 ## Remote acceptance
 
-1. Local V1 verification and independent R3 review are complete. Obtain
-   separate approval for integration into `beta` on Forgejo, the primary
-   repository, and confirm mirroring to GitHub. Development of v0.2.0 continues in `beta`.
-   `main` remains the GitHub default branch and receives the workflow with the
-   separately approved promotion after the agreed v0.2.0 scope is complete.
-   The approved plan excludes an interim registration PR. GitHub requires the
-   workflow on the default branch for dispatch. Confirm registration after promotion.
+1. Local V1 verification and independent R3 review were completed for the
+   candidate before integration into `beta` on Forgejo, the primary repository,
+   at `3fd4aad62228ac7432798c7e2957d00302108757`. Confirm mirroring to GitHub.
+   Development of v0.2.0 continues in `beta`. `main` remains the GitHub default
+   branch and receives the workflow only through the separately approved
+   promotion after the U-05.A scope is complete. The approved plan excludes an
+   interim registration PR. GitHub requires the workflow on the default branch
+   for dispatch. Confirm registration after promotion. Ordinary feature and beta
+   CI success does not confirm hosted Release CI.
 2. With separate dispatch authorization, run `engineering` on an eligible
    approved branch and exact SHA. Verify checkout, container workspace ownership,
    `git rev-parse` and the bootstrap source gate on the actual GitHub runner.

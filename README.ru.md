@@ -85,8 +85,11 @@ HTTPS reverse proxy. См. [настройки Web Admin](docs/ru/CONFIGURATION.
 и [обзор архитектуры](docs/ARCHITECTURE.md).
 
 Документированная установка обновляется через скрипт обновления для systemd.
-Docker-first, доверенные релизные артефакты, Rust Lifecycle Service и обновление
-через Web Admin запланированы. Этапы описаны в [roadmap](docs/ru/ROADMAP.md) и
+Installer v2 и Docker-first приостановлены. Поддерживаемый профиль релиза —
+Debian 13 amd64, systemd, CPython 3.13 и PostgreSQL 17. Инфраструктура релизов
+F-04 интегрирована в `beta`, но формальная приёмка остаётся открытой, включая
+GitHub-hosted Release CI. Rust Lifecycle Service и обновление через Web Admin
+запланированы. Этапы описаны в [roadmap](docs/ru/ROADMAP.md) и
 [статусе проекта](docs/STATUS.md).
 
 ## Разработка и документация

@@ -83,10 +83,12 @@ reverse proxy. See the [Web Admin settings](docs/CONFIGURATION.md#web-admin) and
 the [architecture overview](docs/ARCHITECTURE.md) (Russian).
 
 The documented installation updates through the systemd updater script.
-Docker-first deployment, trusted release artifacts, the Rust Lifecycle Service,
-and updates from Web Admin are planned. The
-[roadmap](docs/ROADMAP.md) and [project status](docs/STATUS.md) (Russian) track
-those stages.
+Installer v2 and Docker-first are suspended. The supported release profile is
+Debian 13 amd64, systemd, CPython 3.13 and PostgreSQL 17. The F-04 release
+infrastructure is integrated in `beta`, while formal acceptance remains open,
+including GitHub-hosted Release CI. The Rust Lifecycle Service and updates from
+Web Admin are planned. The [roadmap](docs/ROADMAP.md) and
+[project status](docs/STATUS.md) (Russian) track those stages.
 
 ## Development and documentation
 
