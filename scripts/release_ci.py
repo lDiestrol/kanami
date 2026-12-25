@@ -25,9 +25,9 @@ from build_release import (
 from discord_stats_bot.release_manifest import (
     PROFILE,
     describe_file,
+    parse_manifest_metadata,
     verify_local_asset,
 )
-from discord_stats_bot.release_metadata import ReleaseMetadata
 from discord_stats_bot.versioning import ProductVersion, ReleaseStage
 
 REPOSITORY = "lDiestrol/kanami"
@@ -118,9 +118,7 @@ def check_source(
     try:
         if not isinstance(metadata_json, str) or len(metadata_json) > 32768:
             raise ValueError("Invalid metadata input")
-        metadata = ReleaseMetadata.from_mapping(
-            json.loads(metadata_json, object_pairs_hook=unique_object)
-        )
+        metadata = parse_manifest_metadata(metadata_json)
     except (ValueError, RecursionError):
         raise GateError("invalid_release_metadata") from None
     if metadata.git_sha != revision:

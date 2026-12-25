@@ -57,6 +57,19 @@ def test_bilingual_metadata_and_unknown_requirements() -> None:
     assert release.published_on == date(2030, 1, 1)
 
 
+def test_standalone_metadata_contract_allows_broader_extensions() -> None:
+    data = example_release(
+        extensions={"fraction": 1.5, "large": 2**60, "nested": [True, None]}
+    )
+    release = ReleaseMetadata.from_mapping(data)
+    assert release.version.tag == "v0.2.0"
+    assert data["extensions"] == {
+        "fraction": 1.5,
+        "large": 2**60,
+        "nested": [True, None],
+    }
+
+
 def test_documented_example_matches_contract() -> None:
     fixture = Path(__file__).parent / "fixtures/release_metadata_v1.example.json"
     release = ReleaseMetadata.from_mapping(loads(fixture.read_text(encoding="utf-8")))

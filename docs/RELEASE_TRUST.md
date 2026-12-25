@@ -128,6 +128,98 @@ file, defending against substitution, staging safely and using precisely
 verified content. F-04.C performs no installation, extraction for activation,
 service operation or migration.
 
+## Release identity and U-01 discovery contract
+
+The owner-approved F-04.R2 contract below applies to future U-01 discovery and
+selection. It does not change the current release metadata selector or
+verifier behavior.
+
+- A release identity consists of the canonical version and the SHA-256 digest
+  of the exact signed manifest bytes.
+- The same canonical version and manifest digest are duplicates. Different
+  cryptographically verified manifest digests for one canonical version are an
+  identity conflict.
+- Discovery checks conflicts before ranking and update selection. A conflicting
+  version is excluded from automatic selection, independently of catalog
+  processing order.
+- Untrusted or unverified records cannot create an authoritative identity
+  conflict by themselves. Identity confirmation requires cryptographically
+  verified data under the current trust policy.
+- Release notes, compatibility and migration metadata stay bound to those same
+  verified manifest bytes. Changing published release content requires a new
+  canonical version.
+- Web Admin receives an explicit conflict status and blocking reason.
+- Read-only discovery remains available without protected high-water: missing
+  high-water does not block discovery or mean that no update exists, and
+  discovered releases may be displayed with their actual verification level.
+- Ordinary update installation remains blocked without protected high-water.
+  The existing fail-closed `evaluate_update` behavior is unchanged.
+- Trusted high-water cannot be created from an arbitrary digest, the installed
+  package version, GitHub metadata or catalog data. Initial trusted state is
+  created only by a separately authorized bootstrap transition under Lifecycle
+  control when first initialization is reliably confirmed.
+- Discovery, signature verification, full release verification, eligibility
+  and installation authorization are distinct states. A partially checked
+  release is never reported as fully verified when the current verifier
+  requires the complete payload set.
+- A catalog fetch failure does not advance the last successful fetch or
+  verification time. A channel change neither resets nor lowers protected
+  high-water.
+
+### High-water initialization, loss and recovery
+
+Absence of a protected high-water record never authorizes ordinary installation
+or a new bootstrap by itself. These cases are distinct:
+
+**A. Confirmed first initialization.** It is reliably confirmed that no
+protected state was created previously. Ordinary update installation remains
+blocked until a separately authorized Lifecycle bootstrap creates initial
+trusted state from the approved trusted source.
+
+**B. Previously initialized node with missing state.** The node previously had
+protected high-water state, and that state was lost, deleted, corrupted or
+absent after restoring an incomplete backup. Missing state is not permission for
+a new bootstrap. Ordinary update installation remains blocked.
+
+**C. Unknown initialization history.** It is not possible to reliably determine
+whether protected state was created previously. Treat this as potential state
+loss and fail closed.
+
+For cases B and C, a separately authorized recovery process must preserve the
+previously established trusted boundary. If that boundary cannot be reliably
+restored or confirmed, ordinary update installation remains blocked. Trusted
+high-water must not be reconstructed exclusively from the installed package
+version, catalog metadata, an arbitrary discovered manifest, the current
+channel, an unverified backup or the mere absence of a high-water record. The
+concrete protected-storage mechanism is not designed here. The mechanism that
+distinguishes confirmed first initialization from state loss must be agreed
+before the corresponding Lifecycle or recovery implementation begins.
+
+Future U-01 tests must cover order-independent duplicate and conflict handling;
+rejection of conflicts created by unverified records; exclusion of a conflicting
+version from automatic selection; metadata and notes bound to verified manifest
+bytes; read-only discovery without high-water with an accurate verification
+state; fail-closed `evaluate_update`; rejection of synthesized high-water
+sources; separately authorized bootstrap only for confirmed first
+initialization; state loss and unknown history remaining fail-closed and never
+granting a fresh bootstrap; partial payloads never marked fully verified;
+unchanged success timestamps after catalog failure; preserved high-water across
+channel changes; and an explicit Web Admin conflict state and reason.
+
+Future U-03 acceptance must verify that ordinary installation remains blocked
+for missing, lost, corrupted or unknown-history high-water; only separately
+authorized bootstrap for confirmed first initialization or separately authorized
+recovery preserving the prior trusted boundary can unblock it; and the
+first-initialization/state-loss distinction is agreed before implementation of
+the corresponding Lifecycle paths.
+
+Future U-04 recovery acceptance must distinguish confirmed first initialization
+from incomplete-backup or corrupted state loss, require separately authorized
+recovery that preserves the prior trusted boundary, reject reconstruction
+exclusively from package version, catalog metadata, arbitrary manifest, current
+channel, unverified backup or missing record, and keep installation blocked when
+the boundary cannot be reliably restored or confirmed.
+
 ## Results and release eligibility
 
 `VerificationResult.to_mapping()` returns JSON with `result_version: 1` and

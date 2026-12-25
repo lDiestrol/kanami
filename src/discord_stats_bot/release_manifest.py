@@ -11,6 +11,7 @@ from discord_stats_bot.versioning import ProductVersion
 
 MAX_MANIFEST = 256 * 1024
 MAX_ASSET = 4 * 1024**3
+MAX_PROVENANCE_BUNDLE = 16 * 1024**2
 _MAX_METADATA_INTEGER = 2**53 - 1
 PROFILE = {
     "id": "debian13-amd64-systemd",
@@ -59,9 +60,9 @@ def _file(value: object) -> None:
         raise ValueError("Unsafe or reserved asset filename")
 
 
-def _asset(value: dict) -> None:
+def _asset(value: dict, maximum: int = MAX_ASSET) -> None:
     _file(value["filename"])
-    _integer(value["size"], MAX_ASSET)
+    _integer(value["size"], maximum)
     _match(value["sha256"], r"[0-9a-f]{64}")
 
 
@@ -72,14 +73,7 @@ def _validate(root: dict) -> None:
             raise UnsupportedManifestSchema("Unsupported manifest_version")
     _fields(root, "manifest_version metadata profiles artifacts components build")
     _integer(root["manifest_version"], 1)
-    if isinstance(root["metadata"], dict):
-        metadata_version = root["metadata"].get("schema_version")
-        if type(metadata_version) is int and metadata_version != 1:
-            raise UnsupportedManifestSchema(
-                "Unsupported release metadata schema_version"
-            )
-    metadata = ReleaseMetadata.from_mapping(root["metadata"])
-    _check_metadata_integers(root["metadata"])
+    metadata = _validate_metadata(root["metadata"])
     profiles = root["profiles"]
     if not isinstance(profiles, list) or len(profiles) != 1:
         raise ValueError("Exactly one deployment profile is supported")
@@ -129,9 +123,21 @@ def _validate(root: dict) -> None:
     _match(build["run_id"], r"[1-9][0-9]{0,19}")
     _integer(build["attempt"], 2**32 - 1)
     provenance = _fields(build["provenance_bundle"], "filename size sha256")
-    _asset(provenance)
+    _asset(provenance, MAX_PROVENANCE_BUNDLE)
     if provenance["filename"] in filenames:
         raise ValueError("Conflicting provenance filename")
+
+
+def _validate_metadata(value: object) -> ReleaseMetadata:
+    if isinstance(value, dict):
+        metadata_version = value.get("schema_version")
+        if type(metadata_version) is int and metadata_version != 1:
+            raise UnsupportedManifestSchema(
+                "Unsupported release metadata schema_version"
+            )
+    metadata = ReleaseMetadata.from_mapping(value)
+    _check_metadata_integers(value)
+    return metadata
 
 
 def _check_metadata_integers(value: object) -> None:
@@ -161,17 +167,43 @@ def _reject_constant(value: str) -> None:
     raise ValueError(f"Invalid JSON constant: {value}")
 
 
+def _loads_strict(data: bytes | str) -> object:
+    if type(data) is bytes:
+        text = data.decode("utf-8")
+    elif type(data) is str:
+        text = data
+    else:
+        raise ValueError("JSON input must be bytes or str")
+    return json.loads(
+        text,
+        object_pairs_hook=_unique,
+        parse_constant=_reject_constant,
+        parse_float=_reject_constant,
+    )
+
+
+def parse_manifest_metadata(data: bytes | str) -> ReleaseMetadata:
+    """Parse metadata with the Manifest v1 JSON and extension rules."""
+    if type(data) is not bytes and type(data) is not str:
+        raise ValueError("Metadata input must be bytes or str")
+    try:
+        value = _loads_strict(data)
+        metadata = _validate_metadata(value)
+        # Enforce encodable Unicode, including in metadata extensions.
+        _json_bytes(value)
+    except (RecursionError, UnicodeError) as exc:
+        raise ValueError("Invalid metadata encoding or nesting") from exc
+    return metadata
+
+
 def parse_manifest(data: bytes) -> dict:
     """Return a detached JSON value after structural validation."""
+    if type(data) is not bytes:
+        raise ValueError("Manifest input must be bytes")
     if len(data) > MAX_MANIFEST:
         raise ValueError("Manifest exceeds the size limit")
     try:
-        root = json.loads(
-            data.decode("utf-8"),
-            object_pairs_hook=_unique,
-            parse_constant=_reject_constant,
-            parse_float=_reject_constant,
-        )
+        root = _loads_strict(data)
         _validate(root)
         # Enforce encodable Unicode, including in metadata extensions.
         _json_bytes(root)

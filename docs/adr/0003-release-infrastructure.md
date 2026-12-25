@@ -18,9 +18,23 @@ at this layer. A UTC date rollover alone does not invalidate authorization.
 
 U-01–U-05 cover discovery, Web Admin, independent Rust Lifecycle, recovery and
 acceptance. Discovery checks every 24 hours and again before installation.
+Release identity binds the canonical version to the exact signed manifest
+digest; confirmed digest conflicts exclude a version from automatic selection.
+Read-only discovery remains distinct from installation eligibility, which
+requires protected high-water state. Missing state is never permission for a new
+bootstrap: confirmed first initialization, previously initialized state loss and
+unknown history are separate fail-closed cases, and recovery must preserve the
+previously established trusted boundary under separate authorization. Acceptance
+and promotion follow the ordered separate steps in
+[the release CI contract](../RELEASE_CI.md): U-05.A local acceptance; source
+promotion `beta` → `main`; U-05.B hosted acceptance including the
+owner-authorized offline signing checkpoint inside U-05.B before signed release
+verification; release publication gate; and production deployment gate.
 Retention permits up to three previous application versions. Application
-rollback and database recovery are separate. The owner performs the first
-production cutover manually after U-05. The subsequent Discord Privacy Patch
-is the first planned update through Web Admin.
+rollback and database recovery are separate. F04R-06 remains OPEN — DEFERRED
+and must be resolved before implementation of the corresponding U-03/U-04
+activation, installation and recovery paths begins; it does not change Manifest
+v1. The owner performs the first production cutover manually after U-05. The
+subsequent Discord Privacy Patch is the first planned update through Web Admin.
 
 See [the contract](../RELEASE_ARTIFACTS.md) and [русскую документацию](../ru/RELEASE_ARTIFACTS.md).

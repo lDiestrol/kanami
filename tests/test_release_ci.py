@@ -132,6 +132,87 @@ def test_package_version_and_peeled_tag_match(ci, dispatch):
         ci.check_source(env, inputs, SHA, package, "b" * 40)
 
 
+def raw_metadata_with_extension(metadata, extension):
+    data = json.loads(metadata)
+    raw = json.dumps(data, ensure_ascii=False)
+    return raw.replace(
+        '{"schema_version"',
+        '{"extension": ' + extension + ', "schema_version"',
+        1,
+    )
+
+
+def raw_metadata_with_number(inputs, number):
+    return raw_metadata_with_extension(
+        inputs["metadata"], '{"nested": [true, null, ' + str(number) + "]}"
+    )
+
+
+def test_tagged_gate_accepts_manifest_compatible_extensions(ci, dispatch):
+    env, inputs, package = dispatch
+    data = json.loads(inputs["metadata"])
+    data["extension"] = {
+        "bounds": [2**53 - 1, [-(2**53 - 1), 0, True, None]],
+        "nested": {"label": "ok"},
+    }
+    inputs["metadata"] = json.dumps(data, ensure_ascii=False)
+    original = inputs["metadata"]
+    assert ci.check_source(env, inputs, SHA, package, SHA) == "tagged-provenance"
+    assert inputs["metadata"] == original
+
+
+@pytest.mark.parametrize(
+    "number",
+    [
+        "1.5",
+        "1.0",
+        "1e0",
+        "1e-999",
+        str(2**53),
+        str(-(2**53)),
+        "NaN",
+        "Infinity",
+        "-Infinity",
+    ],
+)
+def test_tagged_gate_rejects_manifest_incompatible_metadata(ci, dispatch, number):
+    env, inputs, package = dispatch
+    inputs["metadata"] = raw_metadata_with_number(inputs, number)
+    with pytest.raises(ci.GateError, match="invalid_release_metadata"):
+        ci.check_source(env, inputs, SHA, package, SHA)
+
+
+@pytest.mark.parametrize(
+    ("valid_extension", "invalid_extension"),
+    [
+        (
+            '{"nested": {"dup": 1}}',
+            '{"nested": {"dup": 1, "dup": 2}}',
+        ),
+        (
+            '{"\\u043a\\u043b\\u044e\\u0447": "value"}',
+            '{"\\ud800": "value"}',
+        ),
+        (
+            '{"key": "\\u0437\\u043d\\u0430\\u0447\\u0435\\u043d\\u0438\\u0435"}',
+            '{"key": "\\ud800"}',
+        ),
+    ],
+    ids=["nested-duplicate-key", "lone-surrogate-key", "lone-surrogate-value"],
+)
+def test_tagged_gate_rejects_malformed_json_extensions(
+    ci, dispatch, valid_extension, invalid_extension
+):
+    env, inputs, package = dispatch
+    base = inputs["metadata"]
+    inputs["metadata"] = raw_metadata_with_extension(base, valid_extension)
+    assert ci.check_source(env, inputs, SHA, package, SHA) == "tagged-provenance"
+    inputs["metadata"] = raw_metadata_with_extension(base, invalid_extension)
+    with pytest.raises(ci.GateError) as exc:
+        ci.check_source(env, inputs, SHA, package, SHA)
+    assert exc.value.code == "invalid_release_metadata"
+
+
 def test_complete_release_requires_lifecycle(ci, dispatch):
     env, inputs, package = dispatch
     with pytest.raises(ci.GateError, match="missing_lifecycle"):
