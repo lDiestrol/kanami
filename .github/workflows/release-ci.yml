@@ -1,0 +1,223 @@
+name: Release preparation
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Engineering build, tagged engineering provenance, or complete release gate
+        required: true
+        default: engineering
+        type: choice
+        options:
+          - engineering
+          - tagged-provenance
+          - prepare
+      expected_sha:
+        description: Exact approved source commit (full SHA)
+        required: true
+        type: string
+      profile:
+        description: Deployment profile
+        required: true
+        default: debian13-amd64-systemd
+        type: choice
+        options:
+          - debian13-amd64-systemd
+      metadata:
+        description: Public Release Metadata v1 JSON (tagged modes only)
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    if: github.repository == 'lDiestrol/kanami' && github.repository_id == '1352779413'
+    runs-on: ubuntu-24.04
+    container:
+      image: python:3.13.18-trixie@sha256:4ca8423dfe2f83e052f303093f7276642b5a493bec8dbb9bf57df3630ef4e115
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      UV_PYTHON_DOWNLOADS: never
+      PIP_CONFIG_FILE: /dev/null
+    outputs:
+      checksums: ${{ steps.verify.outputs.checksums }}
+      producer_attempt: ${{ steps.producer.outputs.attempt }}
+      producer_run_id: ${{ steps.producer.outputs.run_id }}
+      producer_sha: ${{ steps.producer.outputs.sha }}
+
+    steps:
+      - name: Check out the exact event commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify source identity before running repository code
+        id: source
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          fail() { printf 'Source gate: %s\n' "$1" >&2; exit 2; }
+
+          [[ "$GITHUB_SERVER_URL" == https://github.com &&
+             "$GITHUB_REPOSITORY" == lDiestrol/kanami &&
+             "$GITHUB_REPOSITORY_ID" == 1352779413 ]] || fail unexpected_repository
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || fail unexpected_trigger
+          [[ "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/release-ci.yml@$GITHUB_REF" ]] ||
+            fail unexpected_workflow
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ && "$EXPECTED_SHA" != 0000000000000000000000000000000000000000 &&
+             "$EXPECTED_SHA" == "$GITHUB_SHA" && "$GITHUB_WORKFLOW_SHA" == "$GITHUB_SHA" ]] ||
+            fail source_sha_mismatch
+          head=$(git rev-parse --verify HEAD) || fail unreadable_checkout
+          [[ "$head" == "$GITHUB_SHA" ]] || fail checkout_sha_mismatch
+
+          case "$MODE" in
+            engineering)
+              [[ "$GITHUB_REF" == refs/heads/beta || "$GITHUB_REF" == refs/heads/feature/?* ]] ||
+                fail unexpected_source_ref
+              ;;
+            tagged-provenance|prepare)
+              number='(0|[1-9][0-9]*)'
+              [[ "$GITHUB_REF" =~ ^refs/tags/v${number}\.${number}\.${number}(-(beta|rc)\.${number})?$ ]] ||
+                fail invalid_tag
+              # Read only this public tag into the shallow repository. HEAD stays detached.
+              git fetch --depth=1 --no-tags --no-recurse-submodules origin "+$GITHUB_REF:$GITHUB_REF" ||
+                fail tag_fetch_failed
+              tag_commit=$(git rev-parse --verify --end-of-options "$GITHUB_REF^{commit}") ||
+                fail invalid_tag_target
+              [[ "$tag_commit" == "$GITHUB_SHA" ]] || fail tag_source_sha_mismatch
+              ;;
+            *) fail unsupported_mode ;;
+          esac
+
+      - name: Validate source and enforce release completeness
+        id: dispatch
+        env:
+          PYTHONPATH: src
+        run: python scripts/release_ci.py
+
+      - name: Bootstrap pinned build tools
+        run: |
+          bash scripts/release_toolchain.sh "$RUNNER_TEMP/kanami-toolchain"
+          printf '%s\n' "$RUNNER_TEMP/kanami-toolchain/venv/bin" >> "$GITHUB_PATH"
+          printf 'UV_CACHE_DIR=%s\n' "$RUNNER_TEMP/kanami-uv-cache" >> "$GITHUB_ENV"
+
+      - name: Check lint, formatting and lockfile
+        run: |
+          uv lock --check
+          uv sync --locked --no-install-project --no-build
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+
+      - name: Build engineering artifacts from Git
+        env:
+          PYTHONPATH: src
+          UV_NO_INDEX: '1'
+        run: |
+          export UV_FIND_LINKS="$RUNNER_TEMP/kanami-toolchain/backend"
+          python scripts/build_release.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/kanami-engineering"
+
+      - name: Verify engineering artifacts and install offline
+        id: verify
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/release_ci.py --verify-engineering "$RUNNER_TEMP/kanami-engineering" \
+            --revision "$GITHUB_SHA" --copy-app-wheel "$RUNNER_TEMP/kanami-test-wheel"
+
+      - name: Run source tooling regressions
+        env:
+          PYTHONPATH: src
+        run: .venv/bin/python -m pytest -q tests/test_build_release.py tests/test_release_ci.py
+
+      - name: Run release regressions with the verified application wheel
+        id: wheel
+        env:
+          APP_WHEEL_SHA256: ${{ steps.verify.outputs.app_wheel_sha256 }}
+          APP_WHEEL_VERSION: ${{ steps.verify.outputs.app_wheel_version }}
+        run: |
+          wheels=("$RUNNER_TEMP/kanami-test-wheel/"*.whl)
+          [[ "${#wheels[@]}" == 1 && -f "${wheels[0]}" && "$APP_WHEEL_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$APP_WHEEL_SHA256" "${wheels[0]}" | sha256sum --check
+          uv pip install --python .venv/bin/python --offline --no-index --no-deps "${wheels[0]}"
+          .venv/bin/python -I scripts/check_release_wheel.py "$APP_WHEEL_VERSION"
+
+      - name: Store engineering artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kanami-engineering-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kanami-engineering/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Record the successful producer identity
+        id: producer
+        run: |
+          printf 'attempt=%s\nrun_id=%s\nsha=%s\n' "$GITHUB_RUN_ATTEMPT" "$GITHUB_RUN_ID" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  attest:
+    needs: build
+    if: >-
+      inputs.mode == 'tagged-provenance' && github.ref_type == 'tag' &&
+      github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - name: Require verified subjects from this run and attempt
+        id: subjects
+        env:
+          CHECKSUMS: ${{ needs.build.outputs.checksums }}
+          PRODUCER_ATTEMPT: ${{ needs.build.outputs.producer_attempt }}
+          PRODUCER_RUN_ID: ${{ needs.build.outputs.producer_run_id }}
+          PRODUCER_SHA: ${{ needs.build.outputs.producer_sha }}
+        run: |
+          if [[ ! "$PRODUCER_ATTEMPT" =~ ^[1-9][0-9]*$ || "$PRODUCER_ATTEMPT" != "$GITHUB_RUN_ATTEMPT" ||
+                ! "$PRODUCER_RUN_ID" =~ ^[1-9][0-9]*$ || "$PRODUCER_RUN_ID" != "$GITHUB_RUN_ID" ||
+                ! "$PRODUCER_SHA" =~ ^[0-9a-f]{40}$ || "$PRODUCER_SHA" != "$GITHUB_SHA" ]]; then
+            echo 'Producer identity is missing, invalid, or differs from this run attempt.' >&2
+            echo 'Re-run all jobs or start a newly approved dispatch.' >&2
+            exit 2
+          fi
+          mapfile -t subjects <<< "$CHECKSUMS"
+          [[ "${#subjects[@]}" == 2 ]]
+          [[ "${subjects[0]}" =~ ^[0-9a-f]{64}\ \ kanami-[0-9a-z.-]+-debian13-amd64\.tar\.gz$ ]]
+          [[ "${subjects[1]}" =~ ^[0-9a-f]{64}\ \ kanami\.spdx\.json$ ]]
+          printf '%s\n' "${subjects[@]}" > "$RUNNER_TEMP/kanami-subjects.sha256"
+
+      - name: Attest engineering payloads for the exact tag
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/kanami-subjects.sha256
+          create-storage-record: false
+
+      - name: Preserve the original single-record JSONL bundle
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          install -m 0644 -- "$BUNDLE" "$RUNNER_TEMP/kanami-engineering-provenance.jsonl"
+
+      - name: Store tagged engineering provenance evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kanami-tagged-evidence-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/kanami-engineering-provenance.jsonl
+            ${{ runner.temp }}/kanami-subjects.sha256
+          if-no-files-found: error
+          retention-days: 7
