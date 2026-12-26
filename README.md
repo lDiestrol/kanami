@@ -92,11 +92,21 @@ Web Admin are planned. The [roadmap](docs/ROADMAP.md) and
 
 ## Development and documentation
 
-Development and PRs use [Forgejo](docs/DEVELOPMENT.md#git-workflow). [GitHub](https://github.com/lDiestrol/kanami) is the full public mirror.
+Development and PRs use the private primary [Forgejo](docs/DEVELOPMENT.md#git-workflow) repository. [GitHub](https://github.com/lDiestrol/kanami) is the full public mirror and hosts public releases.
 
 - [Development guide](docs/DEVELOPMENT.md) — setup, tests, lint, and migrations.
 - [Requirements](docs/REQUIREMENTS.md) — product contracts and Git workflow.
 - [Documentation guide](docs/README.md) — language policy and translation backlog.
 - [Documentation privacy](docs/DOCUMENTATION_PRIVACY.md) — safe examples and publication rules.
 
-Kanami is distributed under the [MIT License](LICENSE).
+## License and source code
+
+Copyright (c) 2026 lDiestrol. Kanami versions after the licensing transition
+are licensed under [GNU AGPL version 3 only](LICENSE) (`AGPL-3.0-only`).
+Recipients retain the [MIT permissions](LICENSE-MIT) for material previously
+made available under MIT. Third-party components retain their own licenses
+and notices. See [NOTICE](NOTICE).
+
+For a deployed instance with the source offer configured, use `/help` in Discord
+or the Web Admin Dashboard to obtain the source for that deployment. The build
+and publication requirements are in [Release artifacts](docs/RELEASE_ARTIFACTS.md#corresponding-source-and-redistribution).

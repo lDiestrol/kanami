@@ -60,6 +60,7 @@ from discord_stats_bot.features.server_settings import (
 )
 from discord_stats_bot.logging import configure_logging
 from discord_stats_bot.persistence import create_database_resources
+from discord_stats_bot.source_offer import source_offer_url
 
 logger = logging.getLogger(__name__)
 
@@ -147,6 +148,7 @@ def _create_bot_control_server(
 async def run_application(settings: Settings) -> None:
     """Run the Discord Gateway client and own its persistence lifecycle."""
 
+    corresponding_source_url = source_offer_url(settings.kanami_source_url)
     process_started_at = time.monotonic()
     resources = create_database_resources(settings)
     provisioner = GuildReferenceProvisioner(resources.session_factory)
@@ -382,6 +384,7 @@ async def run_application(settings: Settings) -> None:
         operational_health_runner=operational_health_runner,
         voice_checkpoint_interval_seconds=(settings.voice_checkpoint_interval_seconds),
         game_confirm_interval_seconds=settings.game_confirm_interval_seconds,
+        corresponding_source_url=corresponding_source_url,
     )
     rules_publication_service.bind_client(client)
     control_server = _create_bot_control_server(

@@ -55,6 +55,9 @@ class RuntimeSettings(DatabaseSettings):
     """Settings shared by standalone application processes."""
 
     discord_guild_id: PositiveInt = Field(validation_alias="DISCORD_GUILD_ID")
+    kanami_source_url: str | None = Field(
+        default=None, validation_alias="KANAMI_SOURCE_URL"
+    )
     log_level: str = Field(default="INFO", validation_alias="LOG_LEVEL")
     voice_min_session_seconds: PositiveInt = Field(
         default=10,

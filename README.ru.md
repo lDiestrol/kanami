@@ -94,11 +94,21 @@ GitHub-hosted Release CI. Rust Lifecycle Service и обновление чер�
 
 ## Разработка и документация
 
-Разработка и PR ведутся в [Forgejo](docs/ru/DEVELOPMENT.md#git-workflow). [GitHub](https://github.com/lDiestrol/kanami) — полное публичное зеркало.
+Разработка и PR ведутся в основном приватном репозитории [Forgejo](docs/ru/DEVELOPMENT.md#git-workflow). [GitHub](https://github.com/lDiestrol/kanami) — полное публичное зеркало и площадка для публичных релизов.
 
 - [Руководство разработчика](docs/ru/DEVELOPMENT.md) — подготовка среды, тесты, lint и миграции.
 - [Требования](docs/ru/REQUIREMENTS.md) — контракты продукта и Git workflow.
 - [Путеводитель по документации](docs/ru/README.md) — языковая политика и backlog перевода.
 - [Публичность документации](docs/ru/DOCUMENTATION_PRIVACY.md) — безопасные примеры и правила публикации.
 
-Kanami распространяется по [лицензии MIT](LICENSE).
+## Лицензия и исходный код
+
+Copyright (c) 2026 lDiestrol. Версии Kanami после смены лицензии выпускаются
+под [GNU AGPL только версии 3](LICENSE) (`AGPL-3.0-only`). Получатели сохраняют
+[права MIT](LICENSE-MIT) на материалы, ранее предоставленные по MIT. У сторонних
+компонентов действуют собственные лицензии и уведомления. См. [NOTICE](NOTICE).
+
+Если для установленного экземпляра настроено предоставление исходников,
+получите исходный код этого экземпляра через `/help` в Discord или Dashboard
+в Web Admin. Требования к сборке и публикации описаны в
+[контракте артефактов](docs/ru/RELEASE_ARTIFACTS.md#соответствующий-исходный-код-и-распространение).

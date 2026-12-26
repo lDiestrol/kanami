@@ -2,8 +2,11 @@
 
 import argparse
 import ast
+import base64
+import csv
 import ctypes
 import gzip
+import hashlib
 import json
 import os
 import platform
@@ -24,14 +27,31 @@ from discord_stats_bot.release_manifest import (
     describe_file,
     verify_local_asset,
 )
+from discord_stats_bot.source_offer import SOURCE_REVISION_FILE
 from discord_stats_bot.versioning import ProductVersion
 
 SOURCE = Path(__file__).resolve().parents[1]
+APP_LICENSE = "AGPL-3.0-only"
+APP_COPYRIGHT = "Copyright (c) 2026 lDiestrol"
+APP_LICENSE_FILES = ("LICENSE", "LICENSE-MIT", "NOTICE")
+# SPDX expressions observed in PEP 639 metadata of the reviewed runtime wheels.
+DEPENDENCY_LICENSE_DECLARATIONS = frozenset(
+    {"Apache-2.0", "BSD-3-Clause", "MIT", "MIT AND PSF-2.0", "PSF-2.0"}
+)
+RELEASE_LICENSE_FILES = (
+    *APP_LICENSE_FILES,
+    "third-party-licenses/audioop-lts-0.2.2-sun-notice.txt",
+    "third-party-licenses/discord-py-2.7.1-opus-copying.txt",
+    "third-party-licenses/mako-1.4.1-authors.txt",
+    "third-party-licenses/multidict-6.7.1-apache-2.0.txt",
+    "third-party-licenses/sqlalchemy-2.0.51-authors.txt",
+)
+WHEEL_SOURCE_REVISION = f"discord_stats_bot/{SOURCE_REVISION_FILE}"
 INPUTS = (
     "pyproject.toml",
     "uv.lock",
     "README.md",
-    "LICENSE",
+    *RELEASE_LICENSE_FILES,
     "alembic.ini",
     "migrations",
     "src/discord_stats_bot",
@@ -81,18 +101,70 @@ def migration_head(source: Path) -> str:
     return next(iter(heads))
 
 
-def wheel_info(path: Path) -> tuple[str, str]:
+def wheel_metadata_path(wheel: ZipFile) -> str:
+    names = [name for name in wheel.namelist() if name.endswith(".dist-info/METADATA")]
+    if len(names) != 1:
+        raise ValueError("Expected one wheel METADATA file")
+    return names[0]
+
+
+def wheel_metadata(path: Path):
     with ZipFile(path) as wheel:
-        names = [
-            name for name in wheel.namelist() if name.endswith(".dist-info/METADATA")
-        ]
-        if len(names) != 1:
-            raise ValueError("Expected one wheel METADATA file")
-        metadata = BytesParser().parsebytes(wheel.read(names[0]))
-    name, version = metadata["Name"], metadata["Version"]
-    if not name or not version:
+        metadata = BytesParser().parsebytes(wheel.read(wheel_metadata_path(wheel)))
+    if not metadata["Name"] or not metadata["Version"]:
         raise ValueError("Missing wheel name or version")
-    return name, version
+    return metadata
+
+
+def wheel_info(path: Path) -> tuple[str, str]:
+    metadata = wheel_metadata(path)
+    return metadata["Name"], metadata["Version"]
+
+
+def verify_app_wheel(path: Path, source: Path, revision: str) -> None:
+    with ZipFile(path) as wheel:
+        names = wheel.namelist()
+        if len(names) != len(set(names)):
+            raise ValueError("Duplicate application wheel member")
+        metadata_path = wheel_metadata_path(wheel)
+        info = metadata_path.removesuffix("/METADATA")
+        metadata_bytes = wheel.read(metadata_path)
+        metadata = BytesParser().parsebytes(metadata_bytes)
+        if (
+            metadata.get_all("Metadata-Version") not in (["2.4"], ["2.5"])
+            or metadata.get_all("License-Expression") != [APP_LICENSE]
+            or metadata.get_all("License")
+            or sorted(metadata.get_all("License-File", [])) != sorted(APP_LICENSE_FILES)
+            or metadata.get_all("Author") != ["lDiestrol"]
+        ):
+            raise ValueError(
+                "Invalid application wheel license metadata or attribution"
+            )
+        expected = {
+            f"{info}/licenses/{filename}": (source / filename).read_bytes()
+            for filename in APP_LICENSE_FILES
+        }
+        license_root = f"{info}/licenses/"
+        if {
+            name
+            for name in names
+            if name.startswith(license_root) and name != license_root
+        } != set(expected):
+            raise ValueError("Invalid application wheel license files")
+        expected[metadata_path] = metadata_bytes
+        expected[WHEEL_SOURCE_REVISION] = f"{revision}\n".encode("ascii")
+        records = list(csv.reader(wheel.read(f"{info}/RECORD").decode().splitlines()))
+        for filename, contents in expected.items():
+            if filename not in names or wheel.read(filename) != contents:
+                raise ValueError(f"Invalid application wheel contents: {filename}")
+            digest = base64.urlsafe_b64encode(hashlib.sha256(contents).digest())
+            row = [
+                filename,
+                f"sha256={digest.decode().rstrip('=')}",
+                str(len(contents)),
+            ]
+            if [entry for entry in records if entry and entry[0] == filename] != [row]:
+                raise ValueError(f"Invalid application wheel RECORD: {filename}")
 
 
 def write_json(path: Path, value: dict) -> None:
@@ -105,7 +177,16 @@ def write_json(path: Path, value: dict) -> None:
 def write_sbom(
     output: Path, archive: dict, wheels: list[Path], app: Path, epoch: int
 ) -> None:
-    def package(identifier, name, version, filename, digest, license_id):
+    def package(
+        identifier,
+        name,
+        version,
+        filename,
+        digest,
+        *,
+        license_id="NOASSERTION",
+        copyright_text="NOASSERTION",
+    ):
         return {
             "SPDXID": identifier,
             "name": name,
@@ -115,7 +196,7 @@ def write_sbom(
             "filesAnalyzed": False,
             "licenseConcluded": "NOASSERTION",
             "licenseDeclared": license_id,
-            "copyrightText": "NOASSERTION",
+            "copyrightText": copyright_text,
             "checksums": [{"algorithm": "SHA256", "checksumValue": digest}],
         }
 
@@ -126,7 +207,6 @@ def write_sbom(
             wheel_info(app)[1],
             archive["filename"],
             archive["sha256"],
-            "NOASSERTION",
         )
     ]
     relationships = [
@@ -137,16 +217,24 @@ def write_sbom(
         }
     ]
     for number, path in enumerate(wheels):
-        name, version = wheel_info(path)
+        metadata = wheel_metadata(path)
+        declarations = metadata.get_all("License-Expression", [])
+        license_id = "NOASSERTION"
+        if (
+            len(declarations) == 1
+            and declarations[0] in DEPENDENCY_LICENSE_DECLARATIONS
+        ):
+            license_id = declarations[0]
         identifier = f"SPDXRef-Wheel-{number}"
         packages.append(
             package(
                 identifier,
-                name,
-                version,
+                metadata["Name"],
+                metadata["Version"],
                 path.name,
                 describe_file(path)["sha256"],
-                "MIT" if path == app else "NOASSERTION",
+                license_id=APP_LICENSE if path == app else license_id,
+                copyright_text=APP_COPYRIGHT if path == app else "NOASSERTION",
             )
         )
         relationships.append(
@@ -263,6 +351,9 @@ def build(revision: str, output: Path, find_links: Path | None) -> None:
     with tempfile.TemporaryDirectory(prefix="kanami-release-") as temporary:
         staging = Path(temporary)
         source = export_source(revision, staging)
+        (source / "src" / WHEEL_SOURCE_REVISION).write_text(
+            f"{revision}\n", encoding="ascii"
+        )
         layout = staging / "layout"
         wheelhouse = layout / "wheelhouse"
         wheelhouse.mkdir(parents=True)
@@ -319,11 +410,14 @@ def build(revision: str, output: Path, find_links: Path | None) -> None:
         project = tomllib.loads((source / "pyproject.toml").read_text())["project"]
         if (name, version) != (project["name"], project["version"]):
             raise ValueError("Unexpected application wheel identity")
+        verify_app_wheel(app, source, revision)
         product_version = ProductVersion.parse_pep440(version)
         app = Path(shutil.copyfile(app, wheelhouse / app.name))
         shutil.copyfile(source / "alembic.ini", layout / "alembic.ini")
         shutil.copytree(source / "migrations", layout / "migrations")
-        shutil.copyfile(source / "LICENSE", layout / "LICENSE")
+        for filename in RELEASE_LICENSE_FILES:
+            (layout / filename).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source / filename, layout / filename)
         head = migration_head(source)
         wheels = sorted(wheelhouse.glob("*.whl"))
         filename = f"kanami-{product_version}-debian13-amd64.tar.gz"

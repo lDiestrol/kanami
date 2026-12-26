@@ -11,12 +11,13 @@ class NoOpDependency:
     pass
 
 
-def make_client() -> DiscordStatsClient:
+def make_client(source_url: str | None = None) -> DiscordStatsClient:
     return DiscordStatsClient(
         guild_id=10,
         reference_provisioner=NoOpDependency(),  # type: ignore[arg-type]
         voice_reconciler=NoOpDependency(),  # type: ignore[arg-type]
         voice_event_handler=NoOpDependency(),  # type: ignore[arg-type]
+        corresponding_source_url=source_url,
     )
 
 
@@ -125,8 +126,12 @@ def test_client_has_static_online_help_game_presence() -> None:
 
 
 @pytest.mark.asyncio
-async def test_help_responds_ephemeral_without_database_handler() -> None:
-    client = make_client()
+@pytest.mark.parametrize("offer_source", [False, True])
+async def test_help_responds_ephemeral_without_database_handler(
+    offer_source: bool,
+) -> None:
+    url = f"https://example.org/source/{'a' * 40}.tar.gz"
+    client = make_client(url if offer_source else None)
     interaction = make_interaction()
 
     await client._handle_help_command(interaction)  # type: ignore[arg-type]
@@ -136,6 +141,8 @@ async def test_help_responds_ephemeral_without_database_handler() -> None:
     assert args == ()
     assert message["ephemeral"] is True
     assert message["embed"].title == "Kanami — статистика сервера"
+    fields = message["embed"].fields
+    assert any(url in field.value for field in fields) is offer_source
     allowed_mentions = message["allowed_mentions"]
     assert allowed_mentions.everyone is False
     assert allowed_mentions.users is False

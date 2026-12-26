@@ -13,7 +13,7 @@ Record technical decisions in the [architecture overview](ARCHITECTURE.md)
 
 | ID | Requirement | Status and acceptance criteria |
 | --- | --- | --- |
-| REQ-GIT-01 | Forgejo is the sole development server. GitHub is the full public mirror. Start `feature/*`, `fix/*`, and `docs/*` from current `beta` unless the task requires a different baseline. `main` is stable and `beta` integrates changes. Start `hotfix/*` from `main` and synchronize released fixes back to `beta`. Preserve the deferred `feature/installer-v2` branch. | Owner-approved policy. Verify protections and CI separately. |
+| REQ-GIT-01 | Forgejo is the sole private primary repository. GitHub is the full public mirror and hosts public releases. Start `feature/*`, `fix/*`, and `docs/*` from current `beta` unless the task requires a different baseline. `main` is stable and `beta` integrates changes. Start `hotfix/*` from `main` and synchronize released fixes back to `beta`. Preserve the deferred `feature/installer-v2` branch. | Owner-approved policy. Verify protections and CI separately. |
 | REQ-GIT-02 | Work branches may include meaningful intermediate commits as needed for development, verification, and checkpoints. | Active policy within an authorized task. |
 | REQ-GIT-03 | Review work in a Forgejo PR before integration into `beta`. Prefer Squash Merge with one meaningful final commit. | Active policy. Verify during authorized integration. |
 | REQ-GIT-04 | Merging to `beta` and merging to `main` each require the owner's separate, explicit authorization. Development, merging, and publication are authorized independently. | Active policy. Reports and PRs identify which actions have been authorized. |

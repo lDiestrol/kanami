@@ -206,6 +206,18 @@ Supplying the shared `VOICE_MIN_SESSION_SECONDS` is recommended too. See
 [process and secret separation](WEB_ADMIN_DEPLOYMENT.md#разделение-процессов-и-secrets)
 (Russian) for a complete example and Git metadata setup for separate service users.
 
+## Corresponding Source
+
+`KANAMI_SOURCE_URL` is an optional runtime setting shared by Discord and Web
+Admin. Set it in both service environments when making an AGPL network source
+offer. Use a public HTTPS download URL with a full lowercase commit SHA at the
+start of a path segment, for example
+`https://example.org/source/0123456789abcdef0123456789abcdef01234567.tar.gz`.
+Credentials, query strings and fragments are disallowed. Verify the archive
+against the exact running source for each service. The engineering wheel also
+checks the configured SHA against its embedded build revision. See the
+[release and deployment gates](RELEASE_ARTIFACTS.md#corresponding-source-and-redistribution).
+
 ## Reporting and time zone
 
 | Variable | Required | Default | Purpose and example |

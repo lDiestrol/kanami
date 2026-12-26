@@ -24,9 +24,10 @@ uv run python -m discord_stats_bot
 
 ## Git workflow
 
-Forgejo is the sole primary repository. GitHub is the full public mirror and a
-read-only source for comparison and independent review. Develop and open PRs on
-Forgejo. A Forgejo push may immediately expose intermediate commits on GitHub.
+Forgejo is the sole primary repository and is private. GitHub is the full
+public mirror for comparison and independent review, and hosts public releases.
+Develop and open PRs on Forgejo. A Forgejo push may immediately expose
+intermediate commits on GitHub.
 Keep private work local and review the complete newly reachable history before
 pushing. GitHub-only refs may be overwritten or deleted by the mirror.
 
