@@ -81,8 +81,10 @@ attestation/signature issuance are independent inputs.
 | [actions/attest](https://github.com/actions/attest/releases/tag/v4.2.2) | v4.2.2 | `1e69f48acb82d1966a394da916b4c1698aa569d6` |
 
 The verifier checks inventory and payload sizes and SHA-256, exact tar members,
-migration content against the Git snapshot, application wheel identity, wheel
-inventory and SPDX 2.3 output against the actual wheels. The SPDX document uses
+migrations and licensing files against the Git snapshot, application wheel
+identity, wheel inventory and SPDX 2.3 output against the actual wheels. It
+also checks PEP 639 `AGPL-3.0-only`, author, license files and their `RECORD`
+entries, plus the wheel's embedded source commit. The SPDX document uses
 the archive digest to bind it to the build. Unknown license data keeps the
 builder's `NOASSERTION` representation. The job compares the archive lock
 requirements to the source lock export, installs with pip `--no-index` and
@@ -194,6 +196,8 @@ passing one step does not authorize the next.
 ### 6. Release Publication Gate
 
 - close all blocking release findings;
+- complete the Corresponding Source and dependency redistribution checks for
+  the exact release, including public source access next to the artifacts;
 - require separate owner authorization to prepare the release draft and publish
   it according to the existing policy;
 - independently re-verify the downloaded draft before publication;
@@ -203,6 +207,8 @@ passing one step does not authorize the next.
 ### 7. Production Deployment Gate
 
 - require separate acceptance of installation and recovery;
+- verify the applicable network source offer from Discord and Web Admin
+  against the actually deployed source;
 - require separate owner authorization;
 - keep automatic production deployment disabled; hosted acceptance is not
   authorization for production deployment.

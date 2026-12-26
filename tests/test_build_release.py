@@ -1,7 +1,10 @@
 import errno
+import hashlib
+import json
 import shutil
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -10,6 +13,50 @@ SPEC = spec_from_file_location(
 )
 builder = module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
+
+
+def test_project_license_texts_match_gnu_and_historical_mit():
+    expected = {
+        "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+        "LICENSE-MIT": "bc60b5e20f90de98df15f29823c773369d8919eb605f917ea2cafac398eddeb3",
+    }
+    for path, digest in expected.items():
+        assert (
+            hashlib.sha256((builder.SOURCE / path).read_bytes()).hexdigest() == digest
+        )
+
+
+def test_sbom_preserves_known_dependency_declarations_without_concluding_licenses(
+    tmp_path,
+):
+    wheels = []
+    for name, license_header in {
+        "kanami": "License-Expression: AGPL-3.0-only\n",
+        "mit_dependency": "License-Expression: MIT\n",
+        "combined_dependency": "License-Expression: MIT AND PSF-2.0\n",
+        "legacy_dependency": "License: BSD\n",
+        "unrecognized_dependency": "License-Expression: LicenseRef-Unverified\n",
+    }.items():
+        path = tmp_path / f"{name}-1.0.0-py3-none-any.whl"
+        with ZipFile(path, "w") as wheel:
+            wheel.writestr(
+                f"{name}-1.0.0.dist-info/METADATA",
+                f"Metadata-Version: 2.4\nName: {name}\nVersion: 1.0.0\n{license_header}",
+            )
+        wheels.append(path)
+    output = tmp_path / "kanami.spdx.json"
+    archive = {"filename": "kanami.tar.gz", "sha256": "a" * 64}
+    builder.write_sbom(output, archive, wheels, wheels[0], 0)
+    sbom = json.loads(output.read_bytes())
+    assert {pkg["name"]: pkg["licenseDeclared"] for pkg in sbom["packages"]} == {
+        "Kanami wheelhouse": "NOASSERTION",
+        "kanami": "AGPL-3.0-only",
+        "mit_dependency": "MIT",
+        "combined_dependency": "MIT AND PSF-2.0",
+        "legacy_dependency": "NOASSERTION",
+        "unrecognized_dependency": "NOASSERTION",
+    }
+    assert {pkg["licenseConcluded"] for pkg in sbom["packages"]} == {"NOASSERTION"}
 
 
 @pytest.fixture

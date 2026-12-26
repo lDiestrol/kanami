@@ -3,7 +3,7 @@
 import discord
 
 
-def build_kanami_help_embed() -> discord.Embed:
+def build_kanami_help_embed(source_url: str | None = None) -> discord.Embed:
     """Build the database-independent command reference embed."""
 
     embed = discord.Embed(
@@ -14,6 +14,12 @@ def build_kanami_help_embed() -> discord.Embed:
         ),
         colour=0x7C5CFC,
     )
+    if source_url is not None:
+        embed.add_field(
+            name="Исходный код",
+            value=f"[Скачать исходный код этой версии]({source_url})",
+            inline=False,
+        )
     embed.add_field(
         name="Статистика",
         value=(

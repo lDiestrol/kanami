@@ -39,7 +39,10 @@ publishes it with one no-replace rename. Publication is atomic on the supported
 filesystem. Crash durability is outside this contract.
 
 The archive contains `wheelhouse/`, `requirements.lock`, `alembic.ini`,
-`migrations/` and `LICENSE`. Before extraction or installation, check the
+`migrations/`, `LICENSE`, `LICENSE-MIT`, `NOTICE` and the supplemental
+files listed in `NOTICE`. The application wheel carries `AGPL-3.0-only`,
+the author and the three project-level license and notice files in wheel
+metadata. Before extraction or installation, check the
 downloaded archive or standalone application wheel against an expected SHA-256
 obtained independently of that download and its accompanying inventory.
 Use `sha256sum` and proceed only on an exact match. The check establishes
@@ -54,13 +57,55 @@ and run `pip check`. Run Alembic from the extracted layout with a dedicated test
 database. This procedure does not activate systemd.
 
 SPDX 2.3 JSON describes the archive and the actual wheels it contains, including
-version, identity and checksum. Unconfirmed licenses use `NOASSERTION`.
+version, identity and checksum. The application wheel declares `AGPL-3.0-only`.
+The engineering SBOM preserves recognized SPDX declarations from dependency
+wheel metadata and uses `NOASSERTION` when a declaration is unavailable or
+unrecognized, and for all license conclusions. Third-party notices and
+compatibility require a separate check of the exact distribution.
 The engineering inventory records the source commit, app version, artifact
 digests and source-tree Alembic target. Source compatibility remains unknown.
 It has no release tag, authorization, Lifecycle or provenance claim.
 
 See the [F-04.C trust contract](RELEASE_TRUST.md) for owner authorization,
 provenance and installation boundaries.
+
+## Corresponding Source and redistribution
+
+- **Source distribution (§§4–5).** Include the license and applicable notices,
+  keep the historical MIT grant for the material it covers, and identify
+  modifications and their dates when §5 applies. Check the interactive notices
+  required by §5(d), including its exception for existing interfaces.
+- **Wheel or archive distribution (§6).** For public GitHub Releases, put a
+  clear link beside the artifacts to equivalent, no-extra-charge access to the
+  complete machine-readable Corresponding Source for the exact release commit.
+  Include code, migrations, interface definitions and the scripts needed to
+  build, install, run and modify the work. Check whether any incorporated
+  components or Installation Information must also be supplied. The engineering
+  wheelhouse is a different artifact from this source download. Check standalone
+  wheel distribution as well as the release archive.
+- **Network source offer (§13).** When a modified version is used over a network,
+  offer its Corresponding Source prominently and at no charge to its remote
+  users. Before operating the AGPL release, publish the exact source archive
+  with all deployed modifications and verify anonymous download from both
+  Discord `/help` and the Web Admin Dashboard. Set `KANAMI_SOURCE_URL` for both
+  services. For a checkout or generic wheel, record and verify the actual
+  installed commit for each process. For an engineering wheel, also verify the
+  embedded commit against the build inventory. Repeat the check on upgrades or
+  local modifications. Package versions and moving branch URLs cannot establish
+  this correspondence. Exclude credentials, live configuration, data and
+  private infrastructure. Use sanitized examples for required configuration.
+- **Third-party redistribution.** Match the exact delivered wheels and embedded
+  components to applicable terms and notices, including Apache-2.0 texts and
+  upstream notices, MIT/BSD attribution and disclaimers, and the composite PSF
+  notices and applicable change descriptions. Verify the supplemental notices
+  listed in `NOTICE` against the actual candidate. Before redistributing the
+  affected wheels, resolve the native Rust notice coverage in `pydantic-core`,
+  the Sun/SoX source boundary in `audioop-lts`, the Unicode table terms in
+  `idna`, and upstream terms and exceptions for the shipped `tzdata` tables.
+  Cover development or non-target wheels if actually shipped. Audit the
+  standalone Lifecycle binary and its dependency closure when that artifact
+  exists. Complete an independent review of the final notices and SPDX data
+  before publication.
 
 ## Full release manifest
 

@@ -1,0 +1,30 @@
+Kanami
+Copyright (c) 2026 lDiestrol
+
+This version of Kanami is licensed under AGPL-3.0-only. See LICENSE.
+LICENSE-MIT preserves the original notice and permissions for material
+previously made available under MIT. Recipients retain those permissions for
+the material they received under MIT.
+
+Third-party components remain subject to their own terms. Retain the license
+files, copyright notices, disclaimers and upstream notices in their wheels.
+Except for the Kanami files identified above, the wheelhouse contains
+independently licensed distributions. The following supplemental notices
+accompany the indicated distributions in the engineering archive:
+
+- multidict 6.7.1: third-party-licenses/multidict-6.7.1-apache-2.0.txt is the
+  complete Apache-2.0 text for use with the notice in that wheel. The
+  pythoncapi_compat header in the upstream source identifies its Contributors
+  and is marked 0BSD.
+- discord.py 2.7.1: third-party-licenses/discord-py-2.7.1-opus-copying.txt
+  reproduces the Opus BSD-3-Clause notice for the bundled Windows binaries.
+- Mako 1.4.1 and SQLAlchemy 2.0.51: the corresponding AUTHORS files under
+  third-party-licenses/ resolve the attribution references in those wheels.
+- audioop-lts 0.2.2: retain the complete composite license text in the wheel.
+  The upstream package ports the audioop module removed in CPython 3.13 and
+  adapts the C extension for that runtime. The Sun notice from the upstream
+  `_audioop.c` is reproduced in
+  third-party-licenses/audioop-lts-0.2.2-sun-notice.txt.
+
+See the release artifacts documentation for the checks required before
+redistributing a particular wheelhouse.

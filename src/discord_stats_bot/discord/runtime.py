@@ -785,6 +785,7 @@ class DiscordStatsClient(discord.Client):
         game_confirm_interval_seconds: int = 60,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         intents: discord.Intents | None = None,
+        corresponding_source_url: str | None = None,
     ) -> None:
         super().__init__(
             intents=intents
@@ -795,6 +796,7 @@ class DiscordStatsClient(discord.Client):
             activity=discord.Game("/help • команды бота"),
         )
         self._guild_id = guild_id
+        self._corresponding_source_url = corresponding_source_url
         self._reference_provisioner = reference_provisioner
         self._voice_reconciler = voice_reconciler
         self._voice_event_handler = voice_event_handler
@@ -1061,7 +1063,7 @@ class DiscordStatsClient(discord.Client):
 
     async def _handle_help_command(self, interaction: discord.Interaction) -> None:
         await interaction.response.send_message(
-            embed=build_kanami_help_embed(),
+            embed=build_kanami_help_embed(self._corresponding_source_url),
             ephemeral=True,
             allowed_mentions=discord.AllowedMentions.none(),
         )

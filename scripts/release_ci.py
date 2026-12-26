@@ -15,9 +15,11 @@ import tomllib
 from pathlib import Path
 
 from build_release import (
+    RELEASE_LICENSE_FILES,
     SOURCE,
     export_source,
     migration_head,
+    verify_app_wheel,
     wheel_info,
     write_sbom,
 )
@@ -200,7 +202,7 @@ def verify_engineering(
         for filename in wheel_names
     ):
         raise ValueError("Invalid or duplicate wheel filename")
-    resources = {"alembic.ini", "LICENSE"} | {
+    resources = {"alembic.ini", *RELEASE_LICENSE_FILES} | {
         file.relative_to(source).as_posix()
         for file in (source / "migrations").rglob("*")
         if file.is_file()
@@ -231,6 +233,7 @@ def verify_engineering(
     (app,) = (wheel for wheel in wheel_paths if wheel_info(wheel)[0] == PACKAGE)
     if wheel_info(app) != (PACKAGE, version.to_pep440()):
         raise ValueError("Application wheel version differs from Git snapshot")
+    verify_app_wheel(app, source, revision)
 
     epoch = int(git_output("show", "-s", "--format=%ct", revision))
     expected_sbom = scratch / SBOM

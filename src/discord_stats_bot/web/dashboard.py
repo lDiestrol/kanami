@@ -353,6 +353,7 @@ def render_dashboard_page(
     *,
     csrf_token: str,
     role: WebAdminRole,
+    source_url: str | None = None,
 ) -> str:
     """Render a responsive, escaped Dashboard without synthetic health claims."""
 
@@ -410,4 +411,10 @@ def render_dashboard_page(
         csrf_token=csrf_token,
         active_path="/admin/",
         description="Состояние и активность настроенного Discord-сервера",
+        actions=(
+            f'<a class="button secondary" href="{escape(source_url, quote=True)}" '
+            'rel="noreferrer">Исходный код этой версии</a>'
+            if source_url is not None
+            else ""
+        ),
     )

@@ -683,6 +683,22 @@ def test_auth_middleware_is_deny_by_default_with_exact_public_paths() -> None:
         assert client.get("/admin/future").status_code == 404
 
 
+@pytest.mark.parametrize("offer_source", [False, True])
+def test_dashboard_displays_configured_source_offer(offer_source: bool) -> None:
+    url = f"https://example.org/source/{'a' * 40}.tar.gz"
+    app, _, _ = make_app(
+        settings=make_settings(KANAMI_SOURCE_URL=url if offer_source else None)
+    )
+    with TestClient(app) as client:
+        issued = app.state.web_session_store.create(42, role=WebAdminRole.ADMIN)
+        client.cookies.set(
+            SESSION_COOKIE_NAME, issued.session_id, path=SESSION_COOKIE_PATH
+        )
+        page = client.get("/admin/")
+    assert page.status_code == 200
+    assert (f'href="{url}"' in page.text) is offer_source
+
+
 def test_central_security_headers_cover_html_redirect_health_and_denial() -> None:
     app, _, _ = make_app()
     expected = {

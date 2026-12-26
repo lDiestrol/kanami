@@ -21,6 +21,7 @@ from discord_stats_bot.common.formatting import format_voice_duration
 from discord_stats_bot.config import WebSettings
 from discord_stats_bot.features.server_settings import GuildServerSettingsBaselines
 from discord_stats_bot.persistence import DatabaseResources, create_database_resources
+from discord_stats_bot.source_offer import source_offer_url
 from discord_stats_bot.web.administrators import (
     AdministratorService,
     WebAdminAdministratorService,
@@ -656,6 +657,7 @@ async def admin_home(request: Request) -> HTMLResponse:
             dashboard,
             csrf_token=session.csrf_token,
             role=session.role,
+            source_url=request.state.corresponding_source_url,
         )
     )
 
@@ -1034,6 +1036,7 @@ def create_app(
     """Build an isolated ASGI app without importing or starting Discord runtime."""
 
     web_settings = settings or WebSettings()
+    corresponding_source_url = source_offer_url(web_settings.kanami_source_url)
     transactions = (
         oauth_transaction_store
         if oauth_transaction_store is not None
@@ -1275,6 +1278,7 @@ def create_app(
                     "web_sessions": sessions,
                     "web_write_limiter": write_limiter,
                     "web_settings": web_settings,
+                    "corresponding_source_url": corresponding_source_url,
                 }
         finally:
             await resources.dispose()

@@ -1,5 +1,7 @@
 """Release CI integration gates with synthetic inputs."""
 
+import base64
+import hashlib
 import json
 import os
 import re
@@ -262,11 +264,13 @@ def output(ci, tmp_path, monkeypatch):
     )
     for resource in (
         "alembic.ini",
-        "LICENSE",
+        *builder.RELEASE_LICENSE_FILES,
         "migrations/env.py",
         "migrations/script.py.mako",
     ):
-        (source / resource).touch()
+        path = source / resource
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"{resource}\n")
     (source / "migrations/versions/test.py").write_text(
         'revision: str = "sample"\ndown_revision: str | None = None\n'
     )
@@ -279,10 +283,28 @@ def output(ci, tmp_path, monkeypatch):
     wheelhouse = layout / "wheelhouse"
     wheelhouse.mkdir()
     app = wheelhouse / "discord_stats_bot-1.2.3-py3-none-any.whl"
+    info = "discord_stats_bot-1.2.3.dist-info"
+    files = {
+        f"{info}/METADATA": (
+            "Metadata-Version: 2.4\nName: discord-stats-bot\nVersion: 1.2.3\n"
+            "Author: lDiestrol\nLicense-Expression: AGPL-3.0-only\n"
+            "License-File: LICENSE\nLicense-File: LICENSE-MIT\nLicense-File: NOTICE\n"
+        ).encode(),
+        f"{info}/licenses/LICENSE": (source / "LICENSE").read_bytes(),
+        f"{info}/licenses/LICENSE-MIT": (source / "LICENSE-MIT").read_bytes(),
+        f"{info}/licenses/NOTICE": (source / "NOTICE").read_bytes(),
+        "discord_stats_bot/_source_revision.txt": f"{SHA}\n".encode(),
+    }
     with ZipFile(app, "w") as wheel:
-        wheel.writestr(
-            "app.dist-info/METADATA", "Name: discord-stats-bot\nVersion: 1.2.3\n"
-        )
+        wheel.writestr(f"{info}/licenses/", b"")
+        rows = []
+        for path, contents in files.items():
+            wheel.writestr(path, contents)
+            digest = base64.urlsafe_b64encode(hashlib.sha256(contents).digest())
+            rows.append(
+                f"{path},sha256={digest.decode().rstrip('=')},{len(contents)}\n"
+            )
+        wheel.writestr(f"{info}/RECORD", "".join(rows) + f"{info}/RECORD,,\n")
     archive = directory / "kanami-1.2.3-debian13-amd64.tar.gz"
     epoch = 0
     builder.pack(layout, archive, epoch)
@@ -314,6 +336,11 @@ def test_verify_engineering_fixture(ci, output, tmp_path):
     artifacts, app = ci.verify_engineering(directory, SHA, tmp_path / "verify")
     assert [item["filename"] for item in artifacts] == [archive.name, ci.SBOM]
     assert app.name == "discord_stats_bot-1.2.3-py3-none-any.whl"
+    sbom = json.loads((directory / ci.SBOM).read_bytes())
+    assert sbom["packages"][0]["licenseDeclared"] == "NOASSERTION"
+    assert sbom["packages"][1]["licenseDeclared"] == "AGPL-3.0-only"
+    assert sbom["packages"][1]["copyrightText"] == "Copyright (c) 2026 lDiestrol"
+    assert "hasExtractedLicensingInfos" not in sbom
 
 
 @pytest.mark.parametrize("asset", ["archive", "sbom"])
@@ -340,9 +367,10 @@ def test_invalid_inventory(ci, output, tmp_path, mutation):
         ci.verify_engineering(directory, SHA, tmp_path / "verify")
 
 
-def test_archive_must_contain_migrations(ci, output, tmp_path):
+@pytest.mark.parametrize("missing", ["migrations/env.py", "LICENSE-MIT", "NOTICE"])
+def test_archive_must_contain_resources(ci, output, tmp_path, missing):
     directory, archive, layout = output
-    (layout / "migrations/env.py").unlink()
+    (layout / missing).unlink()
     import_module("build_release").pack(layout, archive, 0)
     path = directory / ci.INVENTORY
     data = json.loads(path.read_bytes())
@@ -352,17 +380,57 @@ def test_archive_must_contain_migrations(ci, output, tmp_path):
         ci.verify_engineering(directory, SHA, tmp_path / "verify")
 
 
-def test_sbom_is_bound_to_actual_payload(ci, output, tmp_path):
+@pytest.mark.parametrize("defect", ["license", "misspelled-extracted-licenses"])
+def test_sbom_is_bound_to_actual_payload(ci, output, tmp_path, defect):
     directory, _, _ = output
     sbom = directory / ci.SBOM
     data = json.loads(sbom.read_bytes())
-    data["packages"][1]["licenseDeclared"] = "NOASSERTION"
+    if defect == "license":
+        data["packages"][1]["licenseDeclared"] = "MIT"
+    else:
+        data["hasExtractedLicensingInfo"] = []
     sbom.write_text(json.dumps(data))
     path = directory / ci.INVENTORY
     inventory = json.loads(path.read_bytes())
     inventory["artifacts"][1] = ci.describe_file(sbom)
     path.write_text(json.dumps(inventory))
     with pytest.raises(ValueError, match="SPDX 2.3 output differs"):
+        ci.verify_engineering(directory, SHA, tmp_path / "verify")
+
+
+@pytest.mark.parametrize(
+    ("member", "change", "error"),
+    [
+        ("METADATA", lambda raw: raw.replace(b"AGPL-3.0-only", b"MIT"), "metadata"),
+        ("METADATA", lambda raw: raw.replace(b"lDiestrol", b"other"), "attribution"),
+        ("licenses/LICENSE", lambda raw: raw + b"edited", "wheel contents"),
+        ("licenses/LICENSE-MIT", lambda raw: None, "license files"),
+        ("_source_revision.txt", lambda raw: b"f" * 40 + b"\n", "wheel contents"),
+        ("RECORD", lambda raw: b"", "wheel RECORD"),
+    ],
+)
+def test_release_ci_rejects_bad_wheel_even_with_recomputed_inventory(
+    ci, output, tmp_path, member, change, error
+):
+    directory, archive, layout = output
+    builder = import_module("build_release")
+    (app,) = (layout / "wheelhouse").glob("*.whl")
+    with ZipFile(app) as wheel:
+        files = {path: wheel.read(path) for path in wheel.namelist()}
+    with ZipFile(app, "w") as wheel:
+        for path, contents in files.items():
+            data = change(contents) if path.endswith(f"/{member}") else contents
+            if data is not None:
+                wheel.writestr(path, data)
+    builder.pack(layout, archive, 0)
+    sbom = directory / ci.SBOM
+    ci.write_sbom(sbom, ci.describe_file(archive), [app], app, 0)
+    inventory = directory / ci.INVENTORY
+    data = json.loads(inventory.read_bytes())
+    data["artifacts"] = [ci.describe_file(archive), ci.describe_file(sbom)]
+    data["wheels"] = [ci.describe_file(app)]
+    builder.write_json(inventory, data)
+    with pytest.raises(ValueError, match=error):
         ci.verify_engineering(directory, SHA, tmp_path / "verify")
 
 
